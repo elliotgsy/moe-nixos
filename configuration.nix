@@ -23,4 +23,6 @@
     # Networking
     networking.hostName = "moe";
     networking.networkmanager.enable = true;
+
+    # system.stateVersion = "24.05";
 }
