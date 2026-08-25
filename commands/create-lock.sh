@@ -1,1 +1,0 @@
-sudo nix --experimental-features "nix-command flakes" flake lock

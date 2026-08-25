@@ -1,64 +1,55 @@
+{ device ? "/dev/nvme2n1", ... }:
+
 {
   disko.devices = {
     disk = {
       main = {
         type = "disk";
-        device = "/dev/nvme2n1";
+        inherit device;
         content = {
           type = "gpt";
           partitions = {
-            # ESP Boot Partition
             ESP = {
-              size = "512M";
+              size = "1G";
               type = "EF00";
               content = {
                 type = "filesystem";
                 format = "vfat";
                 mountpoint = "/boot";
-                # Mask to RWX for root/owner only
                 mountOptions = [ "umask=0077" ];
               };
             };
-            # LUKS Encrypted Btrfs Partition
             luks = {
               size = "100%";
               content = {
                 type = "luks";
                 name = "cryptroot";
                 settings = {
-                  # Ensure SSD TRIM passes through LUKS
                   allowDiscards = true;
                 };
                 content = {
                   type = "btrfs";
-                  # Force override and label as moe
                   extraArgs = [ "-f" "-L" "moe" ];
                   subvolumes = {
                     "@root" = {
                       mountpoint = "/";
-                      mountOptions = [
-                        "compress=zstd"
-                        "noatime"
-                      ];
+                      mountOptions = [ "compress=zstd:1" "noatime" ];
                     };
                     "@home" = {
                       mountpoint = "/home";
-                      mountOptions = [
-                        "compress=zstd"
-                        "noatime"
-                      ];
+                      mountOptions = [ "compress=zstd:1" "noatime" ];
                     };
                     "@nix" = {
                       mountpoint = "/nix";
-                      mountOptions = [
-                        "compress=zstd"
-                        "noatime"
-                      ];
+                      mountOptions = [ "compress=zstd:1" "noatime" ];
+                    };
+                    "@snapshots" = {
+                      mountpoint = "/home/.snapshots";
+                      mountOptions = [ "compress=zstd:1" "noatime" ];
                     };
                     "@swap" = {
                       mountpoint = "/.swapvol";
-                      # 8GB swap file
-                      swap.swapfile.size = "8G";
+                      swap.swapfile.size = "16G";
                     };
                   };
                 };
