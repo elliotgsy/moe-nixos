@@ -1,0 +1,7 @@
+keys:
+  - &moe REPLACE_WITH_AGE_PUBLIC_KEY
+creation_rules:
+  - path_regex: secrets/.*
+    key_groups:
+      - age:
+          - *moe
