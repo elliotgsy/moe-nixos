@@ -49,12 +49,6 @@ in
         disable_hyprland_logo = true;
       };
 
-      exec-once = [
-        "waybar"
-        "mako"
-        "wl-paste --watch cliphist store"
-      ];
-
       bind = [
         "$mod, Return, exec, $terminal"
         "$mod, D, exec, $menu"
@@ -90,6 +84,17 @@ in
       ];
     };
   };
+
+  programs.waybar = {
+    enable = true;
+    systemd.enable = true;
+  };
+
+  # Started on demand over dbus
+  services.mako.enable = true;
+
+  # Keeps clipboard contents after the source app exits
+  services.wl-clip-persist.enable = true;
 
   services.hyprpolkitagent.enable = true;
 
