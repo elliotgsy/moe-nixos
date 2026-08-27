@@ -75,12 +75,9 @@ in
   environment.systemPackages = with pkgs; [
     kitty
     fuzzel
-    waybar
-    mako
     hyprlock
     hyprshot
     wl-clipboard
-    cliphist
     playerctl
     brightnessctl
     pavucontrol
