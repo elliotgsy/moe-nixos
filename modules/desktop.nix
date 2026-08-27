@@ -1,6 +1,34 @@
-{ pkgs, ... }:
+{ config, pkgs, inputs, ... }:
 
+let
+  hyprPkgs = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system};
+in
 {
+  # https://wiki.hypr.land/Nix/Hyprland-on-NixOS/
+  programs.hyprland = {
+    enable = true;
+    withUWSM = true;
+    package = hyprPkgs.hyprland;
+    portalPackage = hyprPkgs.xdg-desktop-portal-hyprland;
+  };
+
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    # Hyprland has no file picker, GTK provides it
+    config.common.default = [ "hyprland" "gtk" ];
+  };
+
+  services.greetd = {
+    enable = true;
+    settings.default_session = {
+      user = "greeter";
+      command = "${pkgs.greetd.tuigreet}/bin/tuigreet --time --remember --remember-user-session --sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions";
+    };
+  };
+
+  security.pam.services.hyprlock = { };
+
   fonts = {
     packages = with pkgs; [
       noto-fonts
@@ -16,19 +44,8 @@
   };
 
   services.xserver.xkb.layout = "gb";
-
-  services.displayManager.plasma-login-manager.enable = true;
-  services.desktopManager.plasma6.enable = true;
-  programs.kdeconnect.enable = true;
-  environment.plasma6.excludePackages = [ pkgs.kdePackages.discover ];
-
-  environment.systemPackages = with pkgs; [
-    # Ark rar/7z support
-    p7zip
-    unrar
-    # Spellcheck in KDE apps
-    hunspellDicts.en_GB-large
-  ];
+  # tuigreet runs on the console, which defaults to us
+  console.useXkbConfig = true;
 
   security.rtkit.enable = true;
   services.pipewire = {
@@ -44,5 +61,34 @@
     # Experimental bluez features, may cause bugs
     settings.General.Experimental = true;
   };
+  services.blueman.enable = true;
+  programs.nm-applet.enable = true;
+
+  programs.thunar = {
+    enable = true;
+    plugins = with pkgs.xfce; [ thunar-archive-plugin thunar-volman ];
+  };
+  services.gvfs.enable = true;
+  services.tumbler.enable = true;
+
   services.printing.enable = true;
+
+  environment.systemPackages = with pkgs; [
+    kitty
+    fuzzel
+    waybar
+    mako
+    hyprlock
+    hyprshot
+    wl-clipboard
+    cliphist
+    playerctl
+    brightnessctl
+    pavucontrol
+    file-roller
+    p7zip
+    unrar
+    # Spellcheck in Firefox
+    hunspellDicts.en_GB-large
+  ];
 }
