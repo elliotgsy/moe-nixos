@@ -19,8 +19,6 @@ in
     # Provided by the NixOS module
     package = null;
     portalPackage = null;
-    # UWSM owns the session target
-    systemd.enable = false;
 
     settings = {
       "$mod" = "SUPER";
@@ -64,7 +62,7 @@ in
         "$mod, Q, killactive"
         "$mod, F, fullscreen"
         "$mod, V, togglefloating"
-        "$mod, L, exec, hyprlock"
+        "$mod, L, exec, loginctl lock-session"
         "$mod SHIFT, Q, exit"
         "$mod, left, movefocus, l"
         "$mod, right, movefocus, r"

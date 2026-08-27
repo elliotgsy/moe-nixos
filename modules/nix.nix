@@ -2,6 +2,8 @@
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
     auto-optimise-store = true;
+    # https://determinate.systems/blog/changelog-determinate-nix-352/
+    lazy-trees = true;
     trusted-users = [ "root" "@wheel" ];
     # https://wiki.hypr.land/Nix/Cachix/
     substituters = [
