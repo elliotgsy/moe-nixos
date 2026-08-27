@@ -13,22 +13,21 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    plasma-manager = {
-      url = "github:nix-community/plasma-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
-    };
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Overriding this input invalidates the binary cache
+    # https://wiki.hypr.land/Nix/Cachix/
+    hyprland.url = "github:hyprwm/Hyprland";
   };
 
-  outputs = inputs@{ nixpkgs, disko, lanzaboote, home-manager, plasma-manager, sops-nix, ... }:
+  outputs = inputs@{ nixpkgs, disko, lanzaboote, home-manager, sops-nix, ... }:
     let
       mkHost = extraModules:
         nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
+          specialArgs = { inherit inputs; };
           modules = [
             disko.nixosModules.disko
             sops-nix.nixosModules.sops
@@ -38,7 +37,7 @@
                 useGlobalPkgs = true;
                 useUserPackages = true;
                 backupFileExtension = "backup";
-                sharedModules = [ plasma-manager.homeModules.plasma-manager ];
+                extraSpecialArgs = { inherit inputs; };
                 users.elliot = ./home/elliot;
               };
             }

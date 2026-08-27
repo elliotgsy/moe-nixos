@@ -1,8 +1,9 @@
 # moe-nixos
 
 NixOS (unstable) config for `moe`: LUKS2 FDE (passphrase at every boot, no TPM), btrfs,
-Secure Boot via [Lanzaboote](https://wiki.nixos.org/wiki/Secure_Boot), KDE Plasma 6,
-NVIDIA open drivers, Home Manager + [plasma-manager](https://github.com/nix-community/plasma-manager).
+Secure Boot via [Lanzaboote](https://wiki.nixos.org/wiki/Secure_Boot),
+[Hyprland](https://wiki.hypr.land/Nix/Hyprland-on-NixOS/), NVIDIA open drivers,
+Home Manager.
 
 ## Layout
 
@@ -10,7 +11,7 @@ NVIDIA open drivers, Home Manager + [plasma-manager](https://github.com/nix-comm
 flake.nix                 inputs + hosts (moe, moe-install)
 hosts/moe/                host config, disko layout, generated hardware config
 modules/                  boot, secure-boot, nix, desktop, nvidia, gaming
-home/elliot/              Home Manager + plasma-manager
+home/elliot/              Home Manager, Hyprland, Firefox
 scripts/                  day-to-day helpers (+ install/ for one-time setup)
 ```
 

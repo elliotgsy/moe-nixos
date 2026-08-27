@@ -11,6 +11,7 @@
     ../../modules/desktop.nix
     ../../modules/nvidia.nix
     ../../modules/gaming.nix
+    ../../modules/vr.nix
   ];
 
   networking.hostName = "moe";
