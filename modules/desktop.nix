@@ -7,7 +7,6 @@ in
   # https://wiki.hypr.land/Nix/Hyprland-on-NixOS/
   programs.hyprland = {
     enable = true;
-    withUWSM = true;
     package = hyprPkgs.hyprland;
     portalPackage = hyprPkgs.xdg-desktop-portal-hyprland;
   };

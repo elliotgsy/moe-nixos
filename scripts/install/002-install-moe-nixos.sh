@@ -28,7 +28,9 @@ agekey="${agekey/#\~/$HOME}"
 [ -f "$agekey" ] || { echo "$agekey not found."; exit 1; }
 sudo install -D -m 600 "$agekey" /mnt/var/lib/sops-nix/key.txt
 
-sudo nixos-install --root /mnt --flake /mnt/etc/nixos#moe-install --no-root-passwd
+sudo nixos-install --root /mnt --flake /mnt/etc/nixos#moe-install --no-root-passwd \
+  --option extra-substituters https://install.determinate.systems \
+  --option extra-trusted-public-keys cache.flakehub.com-3:hJuILl5sVK4iKm86JzgdXW12Y2Hwd5G07qKtHTOcDCM=
 
 # First normal user (elliot) so the repo is editable without sudo
 sudo chown -R 1000:100 /mnt/etc/nixos

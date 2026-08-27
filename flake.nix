@@ -20,15 +20,18 @@
     # Overriding this input invalidates the binary cache
     # https://wiki.hypr.land/Nix/Cachix/
     hyprland.url = "github:hyprwm/Hyprland";
+    # Overriding nixpkgs here causes cache misses
+    determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
   };
 
-  outputs = inputs@{ nixpkgs, disko, lanzaboote, home-manager, sops-nix, ... }:
+  outputs = inputs@{ nixpkgs, disko, lanzaboote, home-manager, sops-nix, determinate, ... }:
     let
       mkHost = extraModules:
         nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = { inherit inputs; };
           modules = [
+            determinate.nixosModules.default
             disko.nixosModules.disko
             sops-nix.nixosModules.sops
             home-manager.nixosModules.home-manager
