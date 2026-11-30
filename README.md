@@ -9,9 +9,10 @@ Luciole file manager, Noctalia greeter), NVIDIA open drivers, Home Manager.
 
 ```
 flake.nix                 inputs + hosts (moe, moe-install)
-hosts/moe/                host config, disko layout, generated hardware config,
-                          monitors.nix (read by compositor, login and boot screens)
+hosts/moe/                host config and its user, disko layout, generated hardware config,
+                          monitors.nix (the host's `monitors` option)
 modules/                  system: boot, secure-boot, btrfs, nix, secrets, nvidia,
+                          monitors (option read by compositor, login and boot screens),
                           desktop, greeter (login screen), audio, plymouth/
                           (passphrase and boot screen), gaming, vr
 home/elliot/              Home Manager: umbriel (compositor), noctalia (shell),

@@ -1,10 +1,10 @@
-{ pkgs, inputs, ... }:
+{ config, pkgs, inputs, ... }:
 
 let
   theme = import ../theme;
   palette = theme.palette.dark;
 
-  monitors = import ../hosts/moe/monitors.nix;
+  inherit (config) monitors;
 
   # "DP-1:1.25; DP-2:1.6": one value per monitor
   perMonitor = value:
@@ -19,14 +19,13 @@ let
     monitors).at;
 in
 {
-  imports = [ inputs.noctalia-greeter.nixosModules.default ];
+  imports = [ inputs.noctalia-greeter.nixosModules.default ./monitors.nix ];
 
   # The greeter runs as its own user and sees none of the desktop's theme, so
   # all of it is declared here. This wins over a synced sync.toml.
   services.displayManager.noctalia-greeter = {
     enable = true;
     settings = {
-      user.default = "elliot";
       keyboard.layout = "gb";
 
       appearance = {

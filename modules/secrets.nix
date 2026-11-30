@@ -1,12 +1,11 @@
-{ config, ... }:
+{ ... }:
 
 {
   sops = {
     defaultSopsFile = ../secrets/secrets.yaml;
     age.keyFile = "/var/lib/sops-nix/key.txt";
-    secrets."elliot-password".neededForUsers = true;
   };
 
+  # Passwords come from the secrets file, see the user in the host config
   users.mutableUsers = false;
-  users.users.elliot.hashedPasswordFile = config.sops.secrets."elliot-password".path;
 }

@@ -53,7 +53,6 @@
                 useUserPackages = true;
                 backupFileExtension = "backup";
                 extraSpecialArgs = { inherit inputs; };
-                users.elliot = ./home/elliot;
               };
             }
             ./hosts/moe

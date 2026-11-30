@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, osConfig, ... }:
 
 let
   # Mod+1..9 and Mod+0 for workspaces 1-10, with Shift to send the window there
@@ -21,7 +21,8 @@ let
   theme = import ../../theme;
   palette = theme.palette.dark;
 
-  monitors = import ../../hosts/moe/monitors.nix;
+  # Set by the host, see modules/monitors.nix
+  inherit (osConfig) monitors;
 in
 {
   imports = [ inputs.umbriel.homeModules.default ];
