@@ -16,6 +16,9 @@
     ];
   };
 
+  # Everything comes from the flake, no channels
+  nix.channel.enable = false;
+
   programs.nh = {
     enable = true;
     flake = "/etc/nixos";
