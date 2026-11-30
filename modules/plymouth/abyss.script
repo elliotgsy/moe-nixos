@@ -1,0 +1,276 @@
+# default.nix draws every image and prepends a header with the colours and one
+# entry in `sizes` per UI scale.
+
+Window.SetBackgroundTopColor (surface.red, surface.green, surface.blue);
+Window.SetBackgroundBottomColor (surface.red, surface.green, surface.blue);
+
+wallpaper.image = Image ("wallpaper.png");
+wallpaper.sprite = Sprite ();
+wallpaper.sprite.SetZ (-100);
+
+card.sprite = Sprite ();
+card.sprite.SetZ (10);
+placeholder.sprite = Sprite ();
+placeholder.sprite.SetZ (11);
+cursor.sprite = Sprite ();
+cursor.sprite.SetZ (11);
+message.sprite = Sprite ();
+message.sprite.SetZ (20);
+bullet.sprites = [];
+
+status.sprite = Sprite ();
+status.sprite.SetZ (10);
+bar.sprite = Sprite ();
+bar.sprite.SetZ (11);
+unit.sprite = Sprite ();
+unit.sprite.SetZ (11);
+
+state.mode = "normal";
+state.bullets = 0;
+# A passphrase has been entered. Being asked again after that means it was
+# wrong: Plymouth is never told so itself.
+state.submitted = 0;
+state.failed = 0;
+
+state.kind = Plymouth.GetMode ();
+if (state.kind != "boot" && state.kind != "shutdown" && state.kind != "reboot")
+  state.kind = "other";
+state.progress = 0;
+state.bar_width = 0;
+state.unit = "";
+state.unit_shown = "";
+state.tick = 0;
+state.unit_tick = 0;
+
+# Everything is placed on a canvas the size of the largest monitor, which
+# Plymouth centres on each of them
+fun layout ()
+{
+  width = Window.GetWidth ();
+  height = Window.GetHeight ();
+
+  ratio = Math.Max (width / wallpaper.image.GetWidth (), height / wallpaper.image.GetHeight ());
+  scaled = wallpaper.image.Scale (Math.Int (wallpaper.image.GetWidth () * ratio + 0.5),
+                                  Math.Int (wallpaper.image.GetHeight () * ratio + 0.5));
+  wallpaper.sprite.SetImage (scaled);
+  wallpaper.sprite.SetX (Math.Int ((width - scaled.GetWidth ()) / 2));
+  wallpaper.sprite.SetY (Math.Int ((height - scaled.GetHeight ()) / 2));
+
+  size = sizes[0];
+  for (index = 1; sizes[index]; index++)
+    {
+      if (height >= sizes[index].min_height)
+        size = sizes[index];
+    }
+  global.size = size;
+
+  card.image = Image (size.dir + "/card.png");
+  card.error_image = Image (size.dir + "/card-error.png");
+  placeholder.image = Image (size.dir + "/placeholder.png");
+  cursor.image = Image (size.dir + "/cursor.png");
+  bullet.image = Image (size.dir + "/bullet.png");
+  placeholder.sprite.SetImage (placeholder.image);
+  cursor.sprite.SetImage (cursor.image);
+
+  status.image = Image (size.dir + "/status-" + state.kind + ".png");
+  bar.image = Image (size.dir + "/progress.png");
+  bar.segment_image = Image (size.dir + "/segment.png");
+  status.sprite.SetImage (status.image);
+  state.bar_width = 0;
+  state.unit_shown = "";
+
+  draw ();
+}
+
+fun draw ()
+{
+  asking = 0;
+  if (state.mode == "password")
+    asking = 1;
+
+  # The panel grows by a line when it has an error to show, and stays
+  # centred, so the field's place on screen depends on which one is up
+  image = card.image;
+  if (state.failed)
+    image = card.error_image;
+  card.x = Math.Int ((Window.GetWidth () - image.GetWidth ()) / 2);
+  card.y = Math.Int ((Window.GetHeight () - image.GetHeight ()) / 2);
+  card.sprite.SetImage (image);
+  card.sprite.SetX (card.x);
+  card.sprite.SetY (card.y);
+  card.sprite.SetOpacity (asking);
+
+  text_x = card.x + size.entry_x + size.text_inset;
+  middle = card.y + size.entry_y + size.entry_height / 2;
+
+  count = Math.Min (state.bullets, size.max_bullets);
+
+  placeholder.sprite.SetX (text_x);
+  placeholder.sprite.SetY (Math.Int (middle - placeholder.image.GetHeight () / 2));
+  empty = 0;
+  if (asking && count == 0)
+    empty = 1;
+  placeholder.sprite.SetOpacity (empty);
+
+  cursor.sprite.SetX (text_x + count * size.bullet_cell);
+  cursor.sprite.SetY (Math.Int (middle - cursor.image.GetHeight () / 2));
+  cursor.sprite.SetOpacity (asking);
+
+  for (index = 0; index < count || bullet.sprites[index]; index++)
+    {
+      if (!bullet.sprites[index])
+        {
+          bullet.sprites[index] = Sprite ();
+          bullet.sprites[index].SetZ (11);
+        }
+      shown = 0;
+      if (asking && index < count)
+        shown = 1;
+      bullet.sprites[index].SetImage (bullet.image);
+      bullet.sprites[index].SetX (Math.Int (text_x + index * size.bullet_cell + (size.bullet_cell - bullet.image.GetWidth ()) / 2));
+      bullet.sprites[index].SetY (Math.Int (middle - bullet.image.GetHeight () / 2));
+      bullet.sprites[index].SetOpacity (shown);
+    }
+
+  status.x = Math.Int ((Window.GetWidth () - status.image.GetWidth ()) / 2);
+  status.y = Math.Int ((Window.GetHeight () - status.image.GetHeight ()) / 2);
+  status.sprite.SetX (status.x);
+  status.sprite.SetY (status.y);
+  status.sprite.SetOpacity (1 - asking);
+  draw_bar ();
+  draw_unit ();
+
+  if (message.image)
+    {
+      message.sprite.SetX (Math.Int ((Window.GetWidth () - message.image.GetWidth ()) / 2));
+      message.sprite.SetY (Window.GetHeight () - message.image.GetHeight () - size.message_margin);
+    }
+}
+
+# Booting has an estimate to show. Nothing estimates a shutdown, so there a
+# short piece slides from end to end instead.
+fun draw_bar ()
+{
+  if (state.mode == "password")
+    {
+      bar.sprite.SetOpacity (0);
+      return;
+    }
+
+  x = status.x + size.track_x;
+  if (state.kind == "boot")
+    {
+      bar_width = Math.Int (size.track_width * Math.Clamp (state.progress, 0, 1));
+      if (bar_width < 1)
+        {
+          bar.sprite.SetOpacity (0);
+          return;
+        }
+      if (bar_width != state.bar_width)
+        {
+          bar.sprite.SetImage (bar.image.Crop (0, 0, bar_width, bar.image.GetHeight ()));
+          state.bar_width = bar_width;
+        }
+    }
+  else
+    {
+      travel = size.track_width - bar.segment_image.GetWidth ();
+      x += Math.Int (travel * (1 - Math.Cos (state.tick * Math.Pi / 75)) / 2);
+      bar.sprite.SetImage (bar.segment_image);
+    }
+  bar.sprite.SetX (x);
+  bar.sprite.SetY (status.y + size.track_y);
+  bar.sprite.SetOpacity (1);
+}
+
+fun draw_unit ()
+{
+  if (state.mode == "password" || !unit.image)
+    {
+      unit.sprite.SetOpacity (0);
+      return;
+    }
+  unit.sprite.SetX (status.x + Math.Int ((status.image.GetWidth () - unit.image.GetWidth ()) / 2));
+  unit.sprite.SetY (status.y + size.unit_y + Math.Int ((size.unit_height - unit.image.GetHeight ()) / 2));
+  unit.sprite.SetOpacity (1);
+}
+
+# Called for the prompt and again on every key, with the length typed so far
+fun display_password_callback (prompt, typed)
+{
+  if (state.mode == "normal" && state.submitted)
+    state.failed = 1;
+  state.mode = "password";
+  state.bullets = typed;
+  draw ();
+}
+
+# Called when Enter is pressed, and whenever nothing is being asked
+fun display_normal_callback ()
+{
+  if (state.mode == "password")
+    state.submitted = 1;
+  state.mode = "normal";
+  state.bullets = 0;
+  draw ();
+}
+
+fun display_message_callback (text)
+{
+  message.image = Image.Text (text, muted.red, muted.green, muted.blue, 1, size.message_font);
+  message.sprite.SetImage (message.image);
+  message.sprite.SetOpacity (1);
+  draw ();
+}
+
+fun hide_message_callback (text)
+{
+  message.sprite.SetOpacity (0);
+}
+
+fun boot_progress_callback (duration, progress)
+{
+  state.progress = progress;
+  if (state.kind == "boot")
+    draw_bar ();
+}
+
+# systemd names each unit as it starts or stops it, far faster than can be
+# read. This only notes the name; refresh_callback puts it on screen.
+fun update_status_callback (text)
+{
+  state.unit = text;
+}
+
+fun refresh_callback ()
+{
+  state.tick++;
+
+  if (state.unit != state.unit_shown && state.tick - state.unit_tick >= 6)
+    {
+      text = state.unit;
+      if (text.Length () > 60)
+        text = text.SubString (0, 57) + "...";
+      unit.image = Image.Text (text, muted.red, muted.green, muted.blue, 1, size.message_font);
+      unit.sprite.SetImage (unit.image);
+      state.unit_shown = state.unit;
+      state.unit_tick = state.tick;
+      draw_unit ();
+    }
+
+  if (state.kind != "boot")
+    draw_bar ();
+}
+
+Plymouth.SetDisplayPasswordFunction (display_password_callback);
+Plymouth.SetDisplayNormalFunction (display_normal_callback);
+Plymouth.SetDisplayMessageFunction (display_message_callback);
+Plymouth.SetHideMessageFunction (hide_message_callback);
+Plymouth.SetBootProgressFunction (boot_progress_callback);
+Plymouth.SetUpdateStatusFunction (update_status_callback);
+Plymouth.SetRefreshFunction (refresh_callback);
+# The firmware's screen gives way to the graphics driver's during boot, which
+# may be another size and brings the second monitor
+Plymouth.SetDisplayHotplugFunction (layout);
+
+layout ();

@@ -1,23 +1,14 @@
 { config, lib, pkgs, ... }:
 
 let
-  # The Abyss colours, see palette.nix
-  palette = (import ./palette.nix).dark;
+  palette = (import ../../theme).palette.dark;
 
-  # Loaded after Noctalia's theme, and written with more specific selectors
-  # than Midnight's, so these win
   localTheme = "abyss.theme.css";
 in
 {
-  # Discord, through Vencord's own client: screen sharing with audio works
-  # on Wayland. Settings are left to the app, so its own Settings window
-  # can change them, apart from the two that activation sets below. Colours
-  # come from Noctalia's discord template, see noctalia.nix
   programs.vesktop.enable = true;
 
-  # It is Discord, so the launcher and the taskbar call it that, with a plain
-  # white logo. Same file name as the package's own entry, which this
-  # replaces; the window's app id is still vesktop, so the two stay matched.
+  # Replaces the package's own entry, hence the same file name
   xdg.desktopEntries.vesktop = {
     name = "Discord";
     genericName = "Internet Messenger";
@@ -32,112 +23,55 @@ in
     };
   };
 
-  # Started with the session, and so in the tray from login. Declared here
-  # rather than with the switch in Vesktop's settings, which writes an entry
-  # naming the store paths of that day's build and goes stale on an update.
-  # The folder is a read-only link into the store, so no app can add itself:
-  # anything that should start with the session is listed here.
-  xdg.autostart = {
-    enable = true;
-    readOnly = true;
-    entries = [
-      "${pkgs.writeTextDir "vesktop.desktop" ''
-        [Desktop Entry]
-        Type=Application
-        Name=Discord
-        Exec=${lib.getExe config.programs.vesktop.package}
-        Icon=${./icons/discord.svg}
-        StartupNotify=false
-        Terminal=false
-      ''}/vesktop.desktop"
-    ];
-  };
+  # Not Vesktop's own switch: its entry names store paths and goes stale
+  xdg.autostart.entries = [
+    "${pkgs.writeTextDir "vesktop.desktop" ''
+      [Desktop Entry]
+      Type=Application
+      Name=Discord
+      Exec=${lib.getExe config.programs.vesktop.package}
+      Icon=${./icons/discord.svg}
+      StartupNotify=false
+      Terminal=false
+    ''}/vesktop.desktop"
+  ];
 
-  # What Noctalia's Midnight theme leaves out. It is a second theme rather
-  # than an edit of the first because Noctalia rewrites its own file.
-  # https://github.com/refact0r/midnight-discord
+  # Vesktop's replacement tray images: PNGs without an extension, the second
+  # shown while there are unread messages
+  xdg.configFile."vesktop/userAssets".source = pkgs.runCommand "vesktop-tray-icons"
+    { nativeBuildInputs = [ pkgs.resvg pkgs.imagemagick ]; } ''
+    mkdir $out
+    resvg --width 128 --height 128 ${./icons/discord.svg} logo.png
+    cp logo.png $out/tray
+    magick logo.png -fill '${palette.error}' -draw 'circle 102,102 102,80' png:$out/trayUnread
+  '';
+
+  # A second theme, because Noctalia rewrites its own file
   xdg.configFile."vesktop/themes/${localTheme}".text = ''
     /**
      * @name Abyss
-     * @description Glass and Umbriel's window buttons, on top of Noctalia Midnight
+     * @description Glass, on top of Noctalia Midnight
      * @author elliotgsy
      * @version 1.0.0
      */
 
-    /* Glass. The window itself is transparent (Vencord's "transparent"
-       setting) and Umbriel blurs what is behind it, so the two background
-       layers only need to let some of that through: the gaps between panels
-       60% opaque, the panels on top of them 80% in all. Text stays opaque. */
+    /* Glass: the window is transparent and Umbriel blurs behind it. Gaps
+       between panels are 60% opaque, the panels on top 80% in all. */
     html:root {
       --bg-3: ${palette.surface_container}99;
       --bg-4: ${palette.surface}80;
     }
-    /* Menus, popouts and tooltips open over text, so they are nearly opaque
-       and blur what is under them */
+    /* Menus and tooltips open over text, so nearly opaque */
     html body {
       --transparency-tweaks: on;
       --panel-blur: on;
       --bg-floating: ${palette.surface_container}f2;
     }
-
-    /* Window buttons like the ones Umbriel draws on every other title bar:
-       amber, orchid and coral at the same size, with the glyph showing while
-       the pointer is over one. Midnight hides the glyphs and uses its own
-       status colours. */
-    #app-mount [class*="winButton_"] {
-      position: relative;
-    }
-    #app-mount [class*="winButton_"]::after {
-      width: 18px;
-      height: 18px;
-      filter: none;
-    }
-    #app-mount [class*="winButton_"] > svg {
-      display: block;
-      position: absolute;
-      inset: 0;
-      margin: auto;
-      width: 12px;
-      height: 12px;
-      z-index: 1;
-      opacity: 0;
-      pointer-events: none;
-    }
-    #app-mount [class*="winButton_"]:hover > svg {
-      opacity: 1;
-    }
-    /* Minimize */
-    #app-mount [class*="winButtonMinMax_"]:nth-child(1) {
-      color: ${palette.on_secondary} !important;
-    }
-    #app-mount [class*="winButtonMinMax_"]:nth-child(1)::after {
-      background-color: ${palette.secondary} !important;
-    }
-    /* Maximize */
-    #app-mount [class*="winButtonMinMax_"]:nth-child(2) {
-      color: ${palette.on_primary} !important;
-    }
-    #app-mount [class*="winButtonMinMax_"]:nth-child(2)::after {
-      background-color: ${palette.primary} !important;
-    }
-    /* Close */
-    #app-mount [class*="winButtonClose_"] {
-      color: ${palette.on_error} !important;
-    }
-    #app-mount [class*="winButtonClose_"]::after {
-      background-color: ${palette.error} !important;
-    }
   '';
 
-  # Themed from the first launch on a fresh install. Noctalia only writes
-  # its Discord themes for clients whose config folder exists, and Vesktop
-  # only creates that when first run, so the folder is made here and the
-  # settings file is seeded with Noctalia's theme switched on.
-  #
-  # Two settings are then set on every rebuild, as the glass above needs
-  # both: the transparent window and the local theme. Everything else in the
-  # file is left alone. Vesktop reads it at launch and writes it back from
-  # memory when a setting changes, so quit Discord from the tray before a
+  # Noctalia only themes clients whose config folder exists, so it is made and
+  # seeded here. The two settings the glass needs are then set on every
+  # rebuild. Vesktop writes the file back from memory: quit Discord before a
   # rebuild that changes either.
   home.activation.vesktopNoctaliaTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     vesktop="${config.xdg.configHome}/vesktop"
@@ -155,6 +89,18 @@ in
       ' "$settings")
       if [ "$wanted" != "$(cat "$settings")" ]; then
         run sh -c 'printf "%s\n" "$1" > "$2"' sh "$wanted" "$settings"
+      fi
+    fi
+
+    # Vesktop's own settings file: "Use native titlebar". Same caveat as above.
+    host="$vesktop/settings.json"
+    if [ ! -e "$host" ]; then
+      run sh -c 'echo "{}" > "$1"' sh "$host"
+    fi
+    if [ -e "$host" ]; then
+      wanted=$(${lib.getExe pkgs.jq} --indent 4 '.nativeTitleBar = true' "$host")
+      if [ "$wanted" != "$(cat "$host")" ]; then
+        run sh -c 'printf "%s\n" "$1" > "$2"' sh "$wanted" "$host"
       fi
     fi
   '';

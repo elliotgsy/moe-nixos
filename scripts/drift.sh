@@ -1,15 +1,11 @@
 #!/usr/bin/env bash
-# What is on this machine but not in the repo: files apps wrote into
-# ~/.config, and settings saved from a Settings window that sit on top of
-# the declared ones. Read-only, changes nothing.
+# What is on this machine but not in the repo. Read-only.
 set -euo pipefail
 
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
 state="${XDG_STATE_HOME:-$HOME/.local/state}"
 
 echo "== Files in $config that Home Manager does not own"
-# Two levels deep is enough to name the app; browser and Electron profiles
-# are thousands of files of app data, not settings
 find "$config" -mindepth 1 -maxdepth 2 -type f \
   -not -path "$config/mozilla/*" \
   -not -path "$config/vesktop/*" \
@@ -22,8 +18,6 @@ for file in "$state/noctalia/settings.toml" "$config/luciole/settings.toml" "$co
   [ -e "$file" ] || continue
   echo
   echo "== Saved from a Settings window: $file"
-  # Section headers and keys, without the lock screen layout Noctalia
-  # writes out in full
   awk '
     /^[[:space:]]*\[/ { skip = ($0 ~ /lockscreen_widgets/) }
     !skip && NF

@@ -8,6 +8,8 @@
 local common = require("./lib/common.luau")
 
 local tr = common.tr
+local space = common.space
+local font = common.font
 
 local status = common.status(nil)
 local password = ""
@@ -17,10 +19,10 @@ local submitted = false
 local thenVault = false
 
 local function header()
-  return ui.row({ gap = 8, align = "center" }, {
-    ui.glyph({ name = if status.state == "ready" then "lock-open" else "lock", size = 18, color = "primary" }),
+  return ui.row({ gap = space.sm, align = "center" }, {
+    ui.glyph({ name = if status.state == "ready" then "lock-open" else "lock", size = common.glyph, color = "primary" }),
     ui.label({ text = tr("title"), fontWeight = "bold", flexGrow = 1 }),
-    ui.label({ text = status.account, color = "on_surface_variant", fontSize = 12, maxLines = 1 }),
+    ui.label({ text = status.account, color = "on_surface_variant", fontSize = font.caption, maxLines = 1 }),
   })
 end
 
@@ -41,7 +43,7 @@ local function render()
 
   if state == "missing" then
     table.insert(children, note(if status.error ~= "" then status.error else tr("panel.missing")))
-    table.insert(children, ui.row({ gap = 8, align = "center" }, {
+    table.insert(children, ui.row({ gap = space.sm, align = "center" }, {
       ui.button({ text = tr("panel.recheck"), variant = "primary", onClick = "onRecheck" }),
       closeButton(),
     }))
@@ -50,7 +52,7 @@ local function render()
     if status.error ~= "" then
       table.insert(children, note(status.error, "error"))
     end
-    table.insert(children, ui.row({ gap = 8, align = "center" }, {
+    table.insert(children, ui.row({ gap = space.sm, align = "center" }, {
       ui.button({ text = tr("panel.setup"), variant = "primary", onClick = "onSetup" }),
       ui.button({ text = tr("panel.recheck"), onClick = "onRecheck" }),
       closeButton(),
@@ -59,7 +61,7 @@ local function render()
     table.insert(children, note(tr("status." .. state)))
   elseif state == "ready" then
     table.insert(children, note(tr("status.ready")))
-    table.insert(children, ui.row({ gap = 8, align = "center" }, {
+    table.insert(children, ui.row({ gap = space.sm, align = "center" }, {
       ui.button({ text = tr("panel.open_vault"), variant = "primary", onClick = "onOpenVault" }),
       ui.button({ text = tr("panel.lock"), onClick = "onLock" }),
       closeButton(),
@@ -77,13 +79,13 @@ local function render()
     if status.error ~= "" then
       table.insert(children, note(status.error, "error"))
     end
-    table.insert(children, ui.row({ gap = 8, align = "center" }, {
+    table.insert(children, ui.row({ gap = space.sm, align = "center" }, {
       ui.button({ text = tr("panel.unlock"), variant = "primary", onClick = "onUnlock" }),
       closeButton(),
     }))
   end
 
-  panel.render(ui.column({ gap = 10, align = "stretch" }, children))
+  panel.render(ui.column({ gap = space.md, align = "stretch" }, children))
 end
 
 function onPasswordChange(value)

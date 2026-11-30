@@ -1,20 +1,4 @@
-# "Abyss": a dark palette taken from wallpapers/wallpaper0.png.
-#
-# The painting is warm canyon rock under a magenta haze, with pale lilac
-# flowers in the foreground and plum shadows wherever the light does not
-# reach. Those four things are the palette:
-#
-#   surfaces   the plum shadows, nearly black so the wallpaper glows through
-#              the translucent panels instead of fighting them
-#   primary    the magenta haze, lifted to an orchid pink that reads on dark
-#   secondary  the amber of the cliffs, the lantern light and Riko's hair
-#   tertiary   the lilac of the flowers
-#
-# This is Noctalia's palette format, written out as
-# ~/.config/noctalia/palettes/Abyss.json by noctalia.nix. Every app that is
-# themed takes its colours from Noctalia, so this file is the one place to
-# change a colour.
-# https://docs.noctalia.dev/noctalia/theming/palette/
+# Abyss: a dark palette taken from wallpapers/wallpaper0.png, in Noctalia's format
 let
   plum = "#171019"; # deepest shadow
   plumRaised = "#251a29"; # cards, title bars
@@ -51,7 +35,6 @@ in
     outline_variant = plumLine;
     shadow = "#08050a";
 
-    # Rows and buttons under the pointer light up lilac
     hover = lilac;
     on_hover = "#24175a";
 

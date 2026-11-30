@@ -12,6 +12,8 @@
 local common = require("./lib/common.luau")
 
 local tr = common.tr
+local space = common.space
+local font = common.font
 
 local RESULT_LIMIT = 50
 local MASK = "••••••••"
@@ -45,18 +47,18 @@ local function note(text, color)
 end
 
 local function caption(text)
-  return ui.label({ text = text, color = "on_surface_variant", fontSize = 12, maxLines = 1 })
+  return ui.label({ text = text, color = "on_surface_variant", fontSize = font.caption, maxLines = 1 })
 end
 
 local function iconNode(item, size)
   if type(item.icon) == "string" and item.icon ~= "" then
-    return ui.image({ path = item.icon, width = size, height = size, radius = 4, fit = "contain" })
+    return ui.image({ path = item.icon, width = size, height = size, radius = common.radius("sm"), fit = "contain" })
   end
   return ui.glyph({ name = common.glyph(item), size = size - 2, color = "on_surface_variant" })
 end
 
 local function star()
-  return ui.glyph({ name = "star-filled", size = 13, color = "primary" })
+  return ui.glyph({ name = "star-filled", size = font.caption, color = "primary" })
 end
 
 local function listItem(id)
@@ -348,14 +350,14 @@ local function lockedView()
     }))
   end
   table.insert(buttons, ui.button({ text = tr("panel.close"), variant = "ghost", onClick = "onClosePanel" }))
-  return ui.column({ gap = 10, align = "stretch", flexGrow = 1 }, {
-    ui.row({ gap = 8, align = "center" }, {
-      ui.glyph({ name = "lock", size = 18, color = "primary" }),
+  return ui.column({ gap = space.md, align = "stretch", flexGrow = 1 }, {
+    ui.row({ gap = space.sm, align = "center" }, {
+      ui.glyph({ name = "lock", size = common.glyph, color = "primary" }),
       ui.label({ text = tr("title"), fontWeight = "bold", flexGrow = 1 }),
       caption(status.account),
     }),
     note(message),
-    ui.row({ gap = 8, align = "center" }, buttons),
+    ui.row({ gap = space.sm, align = "center" }, buttons),
   })
 end
 
@@ -368,18 +370,18 @@ local function itemRow(item)
   end
   return ui.row({
     key = "item_" .. item.id,
-    gap = 10,
+    gap = space.sm,
     align = "center",
-    paddingH = 8,
-    paddingV = 4,
-    radius = 8,
+    paddingH = space.sm,
+    paddingV = space.xs,
+    radius = common.radius("md"),
     onClick = function()
       activate(item)
     end,
   }, {
     iconNode(item, 22),
     ui.column({ gap = 0, flexGrow = 1 }, {
-      ui.row({ gap = 6, align = "center" }, titleRow),
+      ui.row({ gap = space.xs, align = "center" }, titleRow),
       caption(common.subtitle(item)),
     }),
     ui.button({
@@ -420,8 +422,8 @@ local function listView()
   if #rows == 0 then
     table.insert(rows, note(if #items == 0 then tr("panel.empty") else tr("panel.no_match")))
   end
-  return ui.column({ gap = 10, align = "stretch", flexGrow = 1 }, {
-    ui.row({ gap = 6, align = "center" }, {
+  return ui.column({ gap = space.md, align = "stretch", flexGrow = 1 }, {
+    ui.row({ gap = space.sm, align = "center" }, {
       ui.input({
         key = "search_" .. tostring(searchKey),
         value = "",
@@ -433,12 +435,12 @@ local function listView()
       }),
       ui.button({ glyph = "x", variant = "ghost", controlSize = "sm", tooltip = tr("panel.close"), onClick = "onClosePanel" }),
     }),
-    ui.scroll({ gap = 2, flexGrow = 1 }, rows),
-    ui.row({ gap = 8, align = "center" }, {
+    ui.scroll({ gap = space.xs, flexGrow = 1 }, rows),
+    ui.row({ gap = space.sm, align = "center" }, {
       ui.label({
         text = tr("panel.count", { count = status.count }),
         color = "on_surface_variant",
-        fontSize = 12,
+        fontSize = font.caption,
         flexGrow = 1,
       }),
       ui.button({ text = tr("panel.new"), glyph = "plus", controlSize = "sm", variant = "primary", onClick = "onNew" }),
@@ -477,11 +479,11 @@ local function copyRow(key, label, trailing, onClick)
   end
   return ui.row({
     key = key,
-    gap = 10,
+    gap = space.sm,
     align = "center",
-    paddingH = 8,
-    paddingV = 6,
-    radius = 8,
+    paddingH = space.sm,
+    paddingV = space.sm,
+    radius = common.radius("md"),
     onClick = onClick,
   }, children)
 end
@@ -496,7 +498,7 @@ local function otpRow(field)
   return copyRow("field_" .. tostring(field.id), fieldLabel(field), {
     ui.label({
       text = common.formatCode(field.code),
-      fontSize = 18,
+      fontSize = font.header,
       fontWeight = "bold",
       color = if stale then "on_surface_variant" else "primary",
       maxLines = 1,
@@ -512,7 +514,7 @@ local function otpRow(field)
     ui.label({
       text = if stale then "…" else tostring(remaining),
       color = "on_surface_variant",
-      fontSize = 12,
+      fontSize = font.caption,
       width = 18,
       maxLines = 1,
     }),
@@ -528,7 +530,7 @@ local function fieldRow(field)
   local preview = if field.secret == true then MASK else common.str(field.value)
   return copyRow("field_" .. tostring(field.id), fieldLabel(field), {
     ui.label({ text = preview, color = "on_surface_variant", maxLines = 1, maxWidth = 230 }),
-    ui.glyph({ name = "copy", size = 16, color = "on_surface_variant" }),
+    ui.glyph({ name = "copy", size = common.glyph, color = "on_surface_variant" }),
   }, function()
     copy(detail.id, "field:" .. tostring(field.id))
   end)
@@ -595,10 +597,10 @@ local function detailView()
     table.insert(meta, table.concat(detail.tags, ", "))
   end
 
-  return ui.column({ gap = 8, align = "stretch", flexGrow = 1 }, {
-    ui.row({ gap = 8, align = "center" }, header),
+  return ui.column({ gap = space.sm, align = "stretch", flexGrow = 1 }, {
+    ui.row({ gap = space.sm, align = "center" }, header),
     caption(table.concat(meta, " · ")),
-    ui.scroll({ gap = 2, flexGrow = 1 }, body),
+    ui.scroll({ gap = space.xs, flexGrow = 1 }, body),
     caption(tr("panel.detail_hint")),
   })
 end
@@ -610,7 +612,7 @@ local function formKey(name)
 end
 
 local function labeled(text, node)
-  return ui.column({ gap = 4 }, { caption(text), node })
+  return ui.column({ gap = space.xs }, { caption(text), node })
 end
 
 -- A text field bound to form[name].
@@ -632,7 +634,7 @@ local function formInput(name, label, placeholder, extra)
 end
 
 local function toggleRow(name, label)
-  return ui.row({ gap = 10, align = "center" }, {
+  return ui.row({ gap = space.sm, align = "center" }, {
     ui.toggle({
       key = formKey(name),
       checked = form[name] == true,
@@ -649,7 +651,7 @@ end
 local function generatorRows(label)
   local rows = { toggleRow("generate", label) }
   if form.generate then
-    table.insert(rows, ui.row({ gap = 10, align = "center" }, {
+    table.insert(rows, ui.row({ gap = space.sm, align = "center" }, {
       ui.label({ text = tr("form.length", { count = form.length }), width = 110 }),
       ui.slider({
         key = formKey("length"),
@@ -665,12 +667,12 @@ local function generatorRows(label)
         end,
       }),
     }))
-    table.insert(rows, ui.row({ gap = 16, align = "center" }, {
+    table.insert(rows, ui.row({ gap = space.lg, align = "center" }, {
       toggleRow("digits", tr("form.digits")),
       toggleRow("symbols", tr("form.symbols")),
     }))
   end
-  return ui.column({ gap = 8 }, rows)
+  return ui.column({ gap = space.sm }, rows)
 end
 
 local function formFooter(saveLabel, extraButtons)
@@ -694,15 +696,15 @@ local function formFooter(saveLabel, extraButtons)
   if form.error ~= "" then
     table.insert(rows, note(form.error, "error"))
   end
-  table.insert(rows, ui.row({ gap = 8, align = "center" }, buttons))
-  return ui.column({ gap = 8 }, rows)
+  table.insert(rows, ui.row({ gap = space.sm, align = "center" }, buttons))
+  return ui.column({ gap = space.sm }, rows)
 end
 
 local function fieldEditor(field)
   local id = tostring(field.id)
   local label = fieldLabel(field)
   if form.removed[id] then
-    return ui.row({ key = formKey("gone:" .. id), gap = 8, align = "center" }, {
+    return ui.row({ key = formKey("gone:" .. id), gap = space.sm, align = "center" }, {
       ui.label({ text = tr("form.removed", { label = label }), color = "on_surface_variant", flexGrow = 1, maxLines = 1 }),
       ui.button({
         glyph = "arrow-back-up",
@@ -749,11 +751,11 @@ local function fieldEditor(field)
       end,
     }))
   end
-  local rows = { caption(label), ui.row({ gap = 6, align = "center" }, line) }
+  local rows = { caption(label), ui.row({ gap = space.sm, align = "center" }, line) }
   if field.purpose == "PASSWORD" then
     table.insert(rows, generatorRows(tr("form.generate_new")))
   end
-  return ui.column({ key = formKey("row:" .. id), gap = 4 }, rows)
+  return ui.column({ key = formKey("row:" .. id), gap = space.xs }, rows)
 end
 
 local function typeLabels()
@@ -767,12 +769,12 @@ end
 local function addFieldRows()
   local rows = { caption(tr("form.add_field")) }
   for index, added in form.adds do
-    table.insert(rows, ui.row({ key = formKey("added:" .. tostring(index)), gap = 8, align = "center" }, {
+    table.insert(rows, ui.row({ key = formKey("added:" .. tostring(index)), gap = space.sm, align = "center" }, {
       ui.label({ text = added.label, fontWeight = "medium", maxLines = 1 }),
       ui.label({
         text = tr("form.type." .. added.type),
         color = "on_surface_variant",
-        fontSize = 12,
+        fontSize = font.caption,
         flexGrow = 1,
         maxLines = 1,
       }),
@@ -790,7 +792,7 @@ local function addFieldRows()
   end
   -- A fresh key after each Add empties the two inputs.
   local serial = tostring(form.addSerial)
-  table.insert(rows, ui.row({ gap = 6, align = "center" }, {
+  table.insert(rows, ui.row({ gap = space.sm, align = "center" }, {
     ui.input({
       key = formKey("newLabel:" .. serial),
       value = "",
@@ -822,7 +824,7 @@ local function addFieldRows()
     }),
     ui.button({ glyph = "plus", controlSize = "sm", tooltip = tr("form.add"), onClick = "onAddField" }),
   }))
-  return ui.column({ gap = 6 }, rows)
+  return ui.column({ gap = space.sm }, rows)
 end
 
 local function editView()
@@ -831,23 +833,23 @@ local function editView()
     formInput("url", tr("form.website"), "https://"),
     formInput("tags", tr("form.tags"), tr("form.tags_placeholder")),
     toggleRow("favorite", tr("form.favorite")),
-    ui.separator({ spacing = 4 }),
+    ui.separator({ spacing = space.xs }),
   }
   for _, field in detail.fields do
     if type(field) == "table" then
       table.insert(body, fieldEditor(field))
     end
   end
-  table.insert(body, ui.separator({ spacing = 4 }))
+  table.insert(body, ui.separator({ spacing = space.xs }))
   table.insert(body, addFieldRows())
   table.insert(body, note(tr("form.secret_note")))
 
-  return ui.column({ gap = 8, align = "stretch", flexGrow = 1 }, {
-    ui.row({ gap = 8, align = "center" }, {
-      ui.glyph({ name = "pencil", size = 18, color = "primary" }),
+  return ui.column({ gap = space.sm, align = "stretch", flexGrow = 1 }, {
+    ui.row({ gap = space.sm, align = "center" }, {
+      ui.glyph({ name = "pencil", size = common.glyph, color = "primary" }),
       ui.label({ text = tr("form.editing", { title = common.str(detail.title) }), fontWeight = "bold", flexGrow = 1, maxLines = 1 }),
     }),
-    ui.scroll({ gap = 10, flexGrow = 1 }, body),
+    ui.scroll({ gap = space.md, flexGrow = 1 }, body),
     formFooter(tr("form.save"), {
       ui.button({
         text = if form.confirmArchive then tr("form.archive_confirm") else tr("form.archive"),
@@ -896,7 +898,7 @@ local function newView()
   end
 
   local body = {
-    ui.row({ gap = 8, align = "center" }, pickers),
+    ui.row({ gap = space.sm, align = "center" }, pickers),
     formInput("title", tr("form.title"), tr("form.title_placeholder"), { focus = true }),
   }
   if category == "Login" then
@@ -916,12 +918,12 @@ local function newView()
     table.insert(body, note(tr("form.copy_note")))
   end
 
-  return ui.column({ gap = 8, align = "stretch", flexGrow = 1 }, {
-    ui.row({ gap = 8, align = "center" }, {
-      ui.glyph({ name = "circle-plus", size = 18, color = "primary" }),
+  return ui.column({ gap = space.sm, align = "stretch", flexGrow = 1 }, {
+    ui.row({ gap = space.sm, align = "center" }, {
+      ui.glyph({ name = "circle-plus", size = common.glyph, color = "primary" }),
       ui.label({ text = tr("form.new_item"), fontWeight = "bold", flexGrow = 1 }),
     }),
-    ui.scroll({ gap = 10, flexGrow = 1 }, body),
+    ui.scroll({ gap = space.md, flexGrow = 1 }, body),
     formFooter(tr("form.create"), nil),
   })
 end
