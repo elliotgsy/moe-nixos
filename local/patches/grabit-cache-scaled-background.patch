@@ -1,0 +1,35 @@
+Resample the frozen screen once per output instead of on every redraw.
+
+The region selector draws into a buffer at the output's integer scale. With a
+fractional scale (1.25 and 1.6 here, both reported as 2) that buffer is larger
+than the captured frame, so every redraw resampled the whole screen: about
+35 ms and 48 ms per frame on these two monitors, and both repaint on each
+pointer move. Blitting a copy scaled once takes about 1 ms.
+
+--- a/src/region/render_buffer.c
++++ b/src/region/render_buffer.c
+@@ -51,6 +51,24 @@
+ 			cairo_matrix_init_scale(&m, 1.0 / psx, 1.0 / psy);
+ 			cairo_pattern_set_matrix(o->cairo_frozen_pat, &m);
+ 			cairo_pattern_set_filter(o->cairo_frozen_pat, CAIRO_FILTER_GOOD);
++			/* On a fractionally scaled output the buffer is larger than the
++			 * frozen frame, and resampling it on every redraw costs tens of
++			 * milliseconds. Resample once here and blit the result 1:1. */
++			if (o->pixel_width > 0 && o->pixel_height > 0 &&
++				(o->pixel_width != frozen->width || o->pixel_height != frozen->height)) {
++				cairo_surface_t *scaled = cairo_image_surface_create(
++					CAIRO_FORMAT_RGB24, o->pixel_width, o->pixel_height);
++				if (cairo_surface_status(scaled) == CAIRO_STATUS_SUCCESS) {
++					cairo_t *sc = cairo_create(scaled);
++					cairo_set_operator(sc, CAIRO_OPERATOR_SOURCE);
++					cairo_set_source(sc, o->cairo_frozen_pat);
++					cairo_paint(sc);
++					cairo_destroy(sc);
++					cairo_pattern_destroy(o->cairo_frozen_pat);
++					o->cairo_frozen_pat = cairo_pattern_create_for_surface(scaled);
++				}
++				cairo_surface_destroy(scaled);
++			}
+ 		} else {
+ 			cairo_surface_destroy(o->cairo_frozen);
+ 			o->cairo_frozen = NULL;

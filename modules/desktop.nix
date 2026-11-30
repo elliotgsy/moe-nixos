@@ -66,6 +66,17 @@ in
   services.xserver.xkb.layout = "gb";
   # The console (LUKS prompt, TTYs) defaults to us
   console.useXkbConfig = true;
+  # The text console in the desktop's colours: the 16 terminal colours of the
+  # Abyss palette, with its background and text in place of black and white
+  console.colors =
+    let
+      terminal = (import ../home/elliot/palette.nix).dark.terminal;
+      order = [ "black" "red" "green" "yellow" "blue" "magenta" "cyan" "white" ];
+      strip = builtins.replaceStrings [ "#" ] [ "" ];
+      row = set: map (name: strip set.${name}) order;
+    in
+    row (terminal.normal // { black = terminal.background; white = terminal.foreground; })
+    ++ row terminal.bright;
 
   security.rtkit.enable = true;
   services.pipewire = {
@@ -84,9 +95,28 @@ in
 
   services.printing.enable = true;
 
+  # Daemon, CLI and app. Driven from the bar by the Mullvad plugin enabled
+  # in home/elliot/noctalia.nix; the daemon starts at boot
+  services.mullvad-vpn = {
+    enable = true;
+    # The app as well, the plugin's Advanced tab opens it
+    gui.enable = true;
+  };
+
+  # op, the 1Password CLI. Used by the plugin in local/noctalia-plugins
+  programs._1password.enable = true;
+
   environment.systemPackages = with pkgs; [
-    kitty
     wl-clipboard
+    # JSON from op for the 1Password plugin
+    jq
+    # Region selector, annotator, recorder and OCR behind the Grabit plugin.
+    # Wrapped with ffmpeg and tesseract; the plugin also wants xdg-open.
+    # Patched so dragging a region is smooth on fractionally scaled monitors
+    (inputs.grabit.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+      patches = (old.patches or [ ]) ++ [ ../local/patches/grabit-cache-scaled-background.patch ];
+    }))
+    xdg-utils
     pavucontrol
     p7zip
     unrar

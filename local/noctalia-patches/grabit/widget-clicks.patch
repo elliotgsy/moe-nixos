@@ -1,0 +1,25 @@
+--- a/widget.luau
++++ b/widget.luau
+@@ -96,8 +96,9 @@
+     elseif state == "pending" then
+         send("stop")
+     else
+-        -- Resolved by grabit from its own default_action config key.
+-        send("capture", { mode = "default" })
++        -- Opened from here, not through the service, so the shell knows
++        -- which widget was clicked and can open the menu above it.
++        noctalia.togglePanel("snowballons/grabit:menu")
+     end
+ end
+ 
+@@ -112,8 +113,8 @@
+         return
+     end
+ 
+-    -- open mode menu
+-    send("menu")
++    -- Resolved by grabit from its own default_action config key.
++    send("capture", { mode = "default" })
+ end
+ 
+ function onMiddleClick()

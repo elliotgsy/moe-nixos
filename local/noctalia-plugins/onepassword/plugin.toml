@@ -1,0 +1,146 @@
+# 1Password through the op command line. No desktop app involved: the account
+# is added to op once in a terminal, the plugin then signs in with the account
+# password and keeps the session op hands back.
+#
+# One [[service]] owns every op call and publishes `status` and `items`; the
+# panels, the launcher provider and the bar widget are clients that send
+# `command`. Stored passwords go from op to the clipboard inside op.sh and
+# never enter a script.
+
+id = "elliotgsy/onepassword"
+name = "1Password"
+version = "2.0.0"
+# 55 for ui.ring, the countdown beside a one-time password
+plugin_api = 55
+author = "elliotgsy"
+license = "MIT"
+dependencies = ["1password-cli", "jq", "util-linux", "wl-clipboard"]
+tags = ["launcher", "panel", "bar", "privacy", "utility"]
+icon = "lock"
+description = "1Password in the launcher and a panel through the op CLI: search, copy, live one-time codes, create and edit items, generate passwords."
+
+[[setting]]
+key = "op_path"
+type = "string"
+label_key = "settings.op_path.label"
+description_key = "settings.op_path.description"
+default = "op"
+
+[[setting]]
+key = "account"
+type = "string"
+label_key = "settings.account.label"
+description_key = "settings.account.description"
+default = ""
+
+[[setting]]
+key = "default_action"
+type = "select"
+label_key = "settings.default_action.label"
+description_key = "settings.default_action.description"
+default = "password"
+options = [
+  { value = "password", label_key = "settings.default_action.options.password" },
+  { value = "username", label_key = "settings.default_action.options.username" },
+  { value = "otp", label_key = "settings.default_action.options.otp" },
+  { value = "pick", label_key = "settings.default_action.options.pick" },
+]
+
+[[setting]]
+key = "auto_lock_minutes"
+type = "int"
+label_key = "settings.auto_lock_minutes.label"
+description_key = "settings.auto_lock_minutes.description"
+default = 10
+min = 0
+max = 30
+
+[[setting]]
+key = "clear_clipboard_seconds"
+type = "int"
+label_key = "settings.clear_clipboard_seconds.label"
+description_key = "settings.clear_clipboard_seconds.description"
+default = 45
+min = 0
+max = 300
+
+[[setting]]
+key = "notify_on_copy"
+type = "bool"
+label_key = "settings.notify_on_copy.label"
+description_key = "settings.notify_on_copy.description"
+default = true
+
+[[setting]]
+key = "icons"
+type = "bool"
+label_key = "settings.icons.label"
+description_key = "settings.icons.description"
+default = true
+
+[[setting]]
+key = "gen_length"
+type = "int"
+label_key = "settings.gen_length.label"
+description_key = "settings.gen_length.description"
+default = 24
+min = 8
+max = 64
+
+[[setting]]
+key = "gen_digits"
+type = "bool"
+label_key = "settings.gen_digits.label"
+default = true
+
+[[setting]]
+key = "gen_symbols"
+type = "bool"
+label_key = "settings.gen_symbols.label"
+default = true
+
+# Headless owner of all op I/O.
+[[service]]
+id = "service"
+entry = "service.luau"
+
+# /op in the launcher.
+[[launcher_provider]]
+id = "finder"
+entry = "launcher.luau"
+prefix = "op"
+glyph = "lock"
+include_in_global_search = false
+
+# Password prompt. Open with:
+#   noctalia msg panel-toggle elliotgsy/onepassword:unlock
+[[panel]]
+id = "unlock"
+entry = "unlock.luau"
+width = 340
+height = "content"
+max_height = 320
+placement = "floating"
+position = "center"
+keyboard_focus = "exclusive"
+dismiss_on_outside_click = false
+
+# Search, one item's fields with live one-time codes, and the forms that
+# edit an item or create one. Open with:
+#   noctalia msg panel-toggle elliotgsy/onepassword:vault
+[[panel]]
+id = "vault"
+entry = "vault.luau"
+width = 480
+height = 620
+placement = "floating"
+position = "center"
+keyboard_focus = "exclusive"
+# Off, so a stray click does not throw away a half-filled form
+dismiss_on_outside_click = false
+
+# Bar tile: a padlock, open while the vault is unlocked. Click opens the
+# vault or the password prompt, right click locks.
+[[widget]]
+id = "status"
+entry = "bar.luau"

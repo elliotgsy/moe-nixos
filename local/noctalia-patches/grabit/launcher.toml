@@ -1,0 +1,11 @@
+
+# ── Launcher ─────────────────────────────────────────────────────
+# Appended to the community plugin's plugin.toml by home/elliot/noctalia.nix.
+# /shot lists every mode; the plain search finds them by name too.
+
+[[launcher_provider]]
+id = "launcher"
+entry = "launcher.luau"
+prefix = "shot"
+glyph = "screenshot"
+include_in_global_search = true
