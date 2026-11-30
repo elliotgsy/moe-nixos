@@ -180,4 +180,24 @@ function M.generatorDefaults()
   }
 end
 
+-- The shell's own sizes, from lib/ui/style.h in Noctalia's source. The ui.*
+-- props take plain numbers and there are no named sizes to pass instead, so
+-- the panels use these and nothing in between, and line up with the shell's
+-- own panels. Colours need no such table: they are palette roles by name.
+M.space = { xs = 4, sm = 8, md = 12, lg = 16 }
+M.font = { mini = 11, caption = 13, body = 14, title = 16, header = 20 }
+M.glyph = 16
+
+-- A corner radius: "sm" for small things such as an icon, "md" for a row.
+-- The panel's own corners are the shell's. It follows the shell's "corner
+-- radius" setting as the shell's panels and controls do; a radius given to
+-- ui.* as a plain number is only scaled with the screen, so it would stay
+-- round on a square-cornered shell.
+local RADII = { sm = 3, md = 6, lg = 9, xl = 12 }
+
+function M.radius(size)
+  local scale = noctalia.getSetting("shell.corner_radius_scale")
+  return RADII[size] * (if type(scale) == "number" then scale else 1)
+end
+
 return M

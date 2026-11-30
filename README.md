@@ -9,9 +9,19 @@ Luciole file manager, Noctalia greeter), NVIDIA open drivers, Home Manager.
 
 ```
 flake.nix                 inputs + hosts (moe, moe-install)
-hosts/moe/                host config, disko layout, generated hardware config
-modules/                  boot, secure-boot, nix, desktop, nvidia, gaming
-home/elliot/              Home Manager, Umbriel + Noctalia settings, Firefox
+hosts/moe/                host config, disko layout, generated hardware config,
+                          monitors.nix (read by compositor, login and boot screens)
+modules/                  system: boot, secure-boot, btrfs, nix, secrets, nvidia,
+                          desktop, greeter (login screen), audio, plymouth/
+                          (passphrase and boot screen), gaming, vr
+home/elliot/              Home Manager: umbriel (compositor), noctalia (shell),
+                          terminal, firefox, discord, steam
+theme/                    palette, corner rounding and wallpapers, shared by the
+                          boot screen, the login screen and the desktop
+plugins/                  own Noctalia plugins (onepassword)
+patches/grabit/           patches to Grabit: package/ for the program, plugin/
+                          for its Noctalia plugin
+secrets/                  sops-encrypted secrets (see below)
 scripts/                  day-to-day helpers (+ install/ for one-time setup)
 ```
 
@@ -59,4 +69,5 @@ with `bootctl status`. From then on always use `moe`, not `moe-install`.
 ./scripts/rebuild.sh    # apply config changes
 ./scripts/update.sh     # flake update + rebuild (bleeding edge refresh)
 ./scripts/gc.sh         # deep clean beyond the automatic weekly nh clean
+./scripts/drift.sh      # what is on this machine but not in the repo (read-only)
 ```

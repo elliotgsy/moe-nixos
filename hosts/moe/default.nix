@@ -9,7 +9,10 @@
     ../../modules/nix.nix
     ../../modules/secrets.nix
     ../../modules/desktop.nix
+    ../../modules/greeter.nix
+    ../../modules/audio.nix
     ../../modules/nvidia.nix
+    ../../modules/plymouth
     ../../modules/gaming.nix
     ../../modules/vr.nix
   ];
@@ -25,12 +28,9 @@
     isNormalUser = true;
     extraGroups = [ "wheel" "networkmanager" ];
   };
-  # Only wheel group can run the sudo binary
   security.sudo.execWheelOnly = true;
 
-  # CPU microcode at boot
   hardware.cpu.amd.updateMicrocode = true;
-  # UEFI/device firmware updates
   services.fwupd.enable = true;
 
   environment.systemPackages = with pkgs; [

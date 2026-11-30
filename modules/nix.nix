@@ -2,10 +2,7 @@
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
     auto-optimise-store = true;
-    # https://determinate.systems/blog/changelog-determinate-nix-352/
     lazy-trees = true;
-    trusted-users = [ "root" "@wheel" ];
-    # https://docs.noctalia.dev/noctalia/getting-started/nixos/#binary-cache
     substituters = [
       "https://cache.nixos.org"
       "https://noctalia.cachix.org"
@@ -16,7 +13,6 @@
     ];
   };
 
-  # Everything comes from the flake, no channels
   nix.channel.enable = false;
 
   programs.nh = {

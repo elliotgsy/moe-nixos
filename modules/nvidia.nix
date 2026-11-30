@@ -1,7 +1,6 @@
 { config, pkgs, ... }:
 
 {
-  # https://wiki.nixos.org/wiki/NVIDIA
   services.xserver.videoDrivers = [ "nvidia" ];
 
   hardware.graphics = {
@@ -18,14 +17,17 @@
     package = config.boot.kernelPackages.nvidiaPackages.latest;
   };
 
-  # Keep VRAM contents across suspend
+  # In the initrd, so the passphrase screen has both monitors at native
+  # resolution. Adds about 100 MB of firmware to the initrd.
+  boot.initrd.kernelModules = [ "nvidia" "nvidia_modeset" "nvidia_uvm" "nvidia_drm" ];
+
   boot.kernelParams = [ "nvidia.NVreg_PreserveVideoMemoryAllocations=1" ];
 
   environment.sessionVariables = {
     LIBVA_DRIVER_NAME = "nvidia";
     __GLX_VENDOR_LIBRARY_NAME = "nvidia";
     NVD_BACKEND = "direct";
-    ELECTRON_OZONE_PLATFORM_HINT = "auto";
-    NIXOS_OZONE_WL = "1";
+    # 10 GiB shader cache: large games overflow the 1 GiB default and stutter
+    __GL_SHADER_DISK_CACHE_SIZE = "10737418240";
   };
 }
