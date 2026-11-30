@@ -5,8 +5,10 @@
 
   programs.git = {
     enable = true;
-    userName = "elliotgsy";
-    userEmail = "8456801+elliotgsy@users.noreply.github.com";
+    settings.user = {
+      name = "elliotgsy";
+      email = "8456801+elliotgsy@users.noreply.github.com";
+    };
   };
 
   home.pointerCursor = {
@@ -40,6 +42,10 @@
   };
 
   dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
+
+  # Home Manager master still declares release 26.11 while nixpkgs-unstable
+  # has branched to 27.05; this is upstream lag, not an old pin
+  home.enableNixpkgsReleaseCheck = false;
 
   home.stateVersion = "26.11";
 }
