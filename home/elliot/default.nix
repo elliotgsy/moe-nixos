@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 {
-  imports = [ ./noctalia.nix ./firefox.nix ];
+  imports = [ ./noctalia.nix ./firefox.nix ./discord.nix ];
 
   programs.claude-code.enable = true;
 
@@ -24,9 +24,12 @@
 
   gtk = {
     enable = true;
+    # The theme Noctalia's GTK templates recolour: they write the palette to
+    # ~/.config/gtk-{3,4}.0/noctalia.css, which this theme picks up.
+    # https://docs.noctalia.dev/noctalia/templates/official/gtk-qt/
     theme = {
-      name = "Adwaita-dark";
-      package = pkgs.gnome-themes-extra;
+      name = "adw-gtk3-dark";
+      package = pkgs.adw-gtk3;
     };
     iconTheme = {
       name = "Papirus-Dark";

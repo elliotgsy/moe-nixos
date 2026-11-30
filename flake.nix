@@ -27,6 +27,18 @@
     umbriel.url = "github:noctalia-dev/umbriel/cachix";
     luciole.url = "github:noctalia-dev/luciole/cachix";
     noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter/cachix";
+    # Source of the community plugins enabled in home/elliot/noctalia.nix.
+    # Plugins are trusted scripts, so the revision is pinned in flake.lock
+    noctalia-community-plugins = {
+      url = "github:noctalia-dev/community-plugins";
+      flake = false;
+    };
+    # Screenshots, recording and OCR, driven by the Grabit plugin enabled in
+    # home/elliot/noctalia.nix. Not in nixpkgs, built from upstream's flake
+    grabit = {
+      url = "git+https://heliopolis.live/creations/grabit.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Overriding nixpkgs here causes cache misses
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
   };
