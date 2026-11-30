@@ -1,32 +1,53 @@
-{ config, pkgs, inputs, ... }:
+{ pkgs, inputs, ... }:
 
 let
-  hyprPkgs = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system};
+  luciole = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
-  # https://wiki.hypr.land/Nix/Hyprland-on-NixOS/
-  programs.hyprland = {
+  imports = [
+    inputs.umbriel.nixosModules.default
+    inputs.noctalia.nixosModules.default
+    inputs.luciole.nixosModules.default
+    inputs.noctalia-greeter.nixosModules.default
+  ];
+
+  # Compositor. Registers the login session, its user services and
+  # xdg-desktop-portal-umbriel with GTK as fallback
+  # https://docs.noctalia.dev/umbriel/installation/
+  programs.umbriel.enable = true;
+
+  # Bar, launcher, notifications, lock screen, idle, wallpaper, polkit agent.
+  # Started by Umbriel, settings live in home/elliot/noctalia.nix
+  # https://docs.noctalia.dev/noctalia/getting-started/nixos/
+  programs.noctalia = {
     enable = true;
-    package = hyprPkgs.hyprland;
-    portalPackage = hyprPkgs.xdg-desktop-portal-hyprland;
+    # UPower and power-profiles-daemon for the battery and power widgets
+    recommendedServices.enable = true;
   };
 
-  xdg.portal = {
-    enable = true;
-    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-    # Hyprland has no file picker, GTK provides it
-    config.common.default = [ "hyprland" "gtk" ];
-  };
+  # File manager, also the Open/Save dialog: Umbriel's portal config already
+  # prefers it, the backend only has to be registered
+  # https://docs.noctalia.dev/luciole/file-picker/#file-picker-on-nixos
+  programs.luciole.enable = true;
+  xdg.portal.extraPortals = [ luciole ];
+  xdg.mime.defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop";
+  # Trash and remote folders in Luciole
+  services.gvfs.enable = true;
 
-  services.greetd = {
+  # Login screen on greetd, replaces any other display manager
+  # https://docs.noctalia.dev/greeter/installation/#nixos-declarative-setup
+  services.displayManager.noctalia-greeter = {
     enable = true;
-    settings.default_session = {
-      user = "greeter";
-      command = "${pkgs.greetd.tuigreet}/bin/tuigreet --time --remember --remember-user-session --sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions";
+    settings = {
+      user.default = "elliot";
+      keyboard.layout = "gb";
+      cursor = {
+        theme = "Adwaita";
+        size = 24;
+        path = "${pkgs.adwaita-icon-theme}/share/icons";
+      };
     };
   };
-
-  security.pam.services.hyprlock = { };
 
   fonts = {
     packages = with pkgs; [
@@ -43,7 +64,7 @@ in
   };
 
   services.xserver.xkb.layout = "gb";
-  # tuigreet runs on the console, which defaults to us
+  # The console (LUKS prompt, TTYs) defaults to us
   console.useXkbConfig = true;
 
   security.rtkit.enable = true;
@@ -60,28 +81,13 @@ in
     # Experimental bluez features, may cause bugs
     settings.General.Experimental = true;
   };
-  services.blueman.enable = true;
-  programs.nm-applet.enable = true;
-
-  programs.thunar = {
-    enable = true;
-    plugins = with pkgs.xfce; [ thunar-archive-plugin thunar-volman ];
-  };
-  services.gvfs.enable = true;
-  services.tumbler.enable = true;
 
   services.printing.enable = true;
 
   environment.systemPackages = with pkgs; [
     kitty
-    fuzzel
-    hyprlock
-    hyprshot
     wl-clipboard
-    playerctl
-    brightnessctl
     pavucontrol
-    file-roller
     p7zip
     unrar
     # Spellcheck in Firefox

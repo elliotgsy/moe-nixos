@@ -2,8 +2,8 @@
 
 NixOS (unstable) config for `moe`: LUKS2 FDE (passphrase at every boot, no TPM), btrfs,
 Secure Boot via [Lanzaboote](https://wiki.nixos.org/wiki/Secure_Boot),
-[Hyprland](https://wiki.hypr.land/Nix/Hyprland-on-NixOS/), NVIDIA open drivers,
-Home Manager.
+the [Noctalia](https://noctalia.dev/) desktop (Umbriel compositor, Noctalia shell,
+Luciole file manager, Noctalia greeter), NVIDIA open drivers, Home Manager.
 
 ## Layout
 
@@ -11,7 +11,7 @@ Home Manager.
 flake.nix                 inputs + hosts (moe, moe-install)
 hosts/moe/                host config, disko layout, generated hardware config
 modules/                  boot, secure-boot, nix, desktop, nvidia, gaming
-home/elliot/              Home Manager, Hyprland, Firefox
+home/elliot/              Home Manager, Umbriel + Noctalia settings, Firefox
 scripts/                  day-to-day helpers (+ install/ for one-time setup)
 ```
 

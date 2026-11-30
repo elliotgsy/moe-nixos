@@ -17,9 +17,14 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Overriding this input invalidates the binary cache
-    # https://wiki.hypr.land/Nix/Cachix/
-    hyprland.url = "github:hyprwm/Hyprland";
+    # Noctalia desktop: shell, Umbriel compositor, Luciole file manager, greeter
+    # Overriding their nixpkgs invalidates the binary cache; the cachix
+    # branches track the newest commit CI has already cached
+    # https://docs.noctalia.dev/noctalia/getting-started/nixos/#binary-cache
+    noctalia.url = "github:noctalia-dev/noctalia/cachix";
+    umbriel.url = "github:noctalia-dev/umbriel/cachix";
+    luciole.url = "github:noctalia-dev/luciole/cachix";
+    noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter/cachix";
     # Overriding nixpkgs here causes cache misses
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
   };
