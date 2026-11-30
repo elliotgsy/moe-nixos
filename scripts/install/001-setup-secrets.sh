@@ -19,7 +19,7 @@ else
 fi
 pubkey=$(age-keygen -y "$keyfile")
 
-sed -i "s|- &moe .*|- &moe $pubkey|" .sops.yaml
+sed -i "s|- &moe .*|- \&moe $pubkey|" .sops.yaml
 echo "Public key written to .sops.yaml: $pubkey"
 
 if [ -f secrets/secrets.yaml ]; then

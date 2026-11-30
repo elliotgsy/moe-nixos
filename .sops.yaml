@@ -1,5 +1,5 @@
 keys:
-  - &moe REPLACE_WITH_AGE_PUBLIC_KEY
+  - &moe age128gx8ldnqrys5e0t943s5qg4qsaz3mdcj7rly7hymxcx7vruld5slf6d8f
 creation_rules:
   - path_regex: secrets/.*
     key_groups:
