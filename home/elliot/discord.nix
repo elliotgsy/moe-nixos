@@ -35,15 +35,23 @@ in
   # Started with the session, and so in the tray from login. Declared here
   # rather than with the switch in Vesktop's settings, which writes an entry
   # naming the store paths of that day's build and goes stale on an update.
-  xdg.configFile."autostart/vesktop.desktop".text = ''
-    [Desktop Entry]
-    Type=Application
-    Name=Discord
-    Exec=${lib.getExe config.programs.vesktop.package}
-    Icon=${./icons/discord.svg}
-    StartupNotify=false
-    Terminal=false
-  '';
+  # The folder is a read-only link into the store, so no app can add itself:
+  # anything that should start with the session is listed here.
+  xdg.autostart = {
+    enable = true;
+    readOnly = true;
+    entries = [
+      "${pkgs.writeTextDir "vesktop.desktop" ''
+        [Desktop Entry]
+        Type=Application
+        Name=Discord
+        Exec=${lib.getExe config.programs.vesktop.package}
+        Icon=${./icons/discord.svg}
+        StartupNotify=false
+        Terminal=false
+      ''}/vesktop.desktop"
+    ];
+  };
 
   # What Noctalia's Midnight theme leaves out. It is a second theme rather
   # than an edit of the first because Noctalia rewrites its own file.
