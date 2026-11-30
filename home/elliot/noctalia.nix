@@ -35,12 +35,30 @@ in
     settings = {
       general.autostart = [ "noctalia" ];
 
-      # Outputs default to scale 1. Names come from `umbriel outputs`
+      # Names and modes come from `umbriel outputs`
       # https://docs.noctalia.dev/umbriel/outputs/
-      # output."DP-1".scale = 2;
+      # The scales give both the same physical UI size: the 4K panel is
+      # 1.28x denser than the 1440p one (139 vs 109 PPI), as is 1.6 / 1.25.
+      output = {
+        # Left: Dell G2724D, 27" 1440p
+        "DP-1" = {
+          mode = "2560x1440@165";
+          scale = 1.25;
+        };
+        # Right: Samsung Odyssey G7, 32" 4K. Its preferred mode is 60 Hz
+        "DP-2" = {
+          mode = "3840x2160@165";
+          scale = 1.6;
+        };
+      };
 
       input = {
-        keyboard.layout = "gb";
+        keyboard = {
+          layout = "gb";
+          # Bottom row is Ctrl, Win, Alt, Space. Swapped so the key beside
+          # Space is Super (Mod) and the middle one is Alt.
+          options = "altwin:swap_lalt_lwin";
+        };
         focus.follows_mouse = "sloppy";
         # Home Manager's cursor variables don't reach a greetd session
         cursor = {
@@ -49,21 +67,30 @@ in
         };
       };
 
+      # Windows float at their own size and overlap, like a traditional desktop.
+      # Dragging one to an edge or corner snaps it to that half or quarter.
+      # https://docs.noctalia.dev/umbriel/layout-stacking/
       layout = {
-        mode = "dwindle";
+        mode = "stacking";
         gap = 8;
       };
 
       appearance = {
         prefer_no_csd = true;
+        # Something to drag and a maximize button, without holding Mod
+        title_bar.mode = "on";
         border_width = 2;
         corner_radius = 6;
         blur.enabled = false;
       };
 
-      # Mod is Super. Mod+drag moves a window, Mod+right-drag resizes it.
+      # Mod is Super, the key beside Space. Mod+drag moves a window,
+      # Mod+right-drag resizes it.
       # https://docs.noctalia.dev/umbriel/actions/
       keybinds = {
+        # Tapping the middle key alone opens the launcher. Holding it with
+        # another key is still a normal Alt chord.
+        "Alt" = "spawn noctalia msg panel-toggle launcher";
         "Mod+Return" = once "spawn kitty";
         "Mod+D" = "spawn noctalia msg panel-toggle launcher";
         "Mod+E" = once "spawn luciole";
@@ -75,7 +102,10 @@ in
 
         "Mod+Q" = once "window-close";
         "Mod+F" = once "window-toggle-fullscreen";
-        "Mod+V" = once "window-toggle-floating";
+        "Mod+M" = once "window-toggle-maximize";
+        # Undo a snap to a half or quarter
+        "Mod+V" = once "window-clear-region";
+        "Mod+C" = once "window-center";
         "Mod+O" = once "overview-toggle";
         "Alt+Tab" = "spawn noctalia msg window-switcher hold";
         "Alt+Shift+Tab" = "spawn noctalia msg window-switcher hold reverse";
@@ -103,6 +133,12 @@ in
       } // workspaces;
 
       window_rule = [
+        # Open centred with a wide margin rather than at the size the app asks
+        # for. Later rules override this one.
+        {
+          match.is_dialog = false;
+          default_floating_size = { width = 0.6; height = 0.7; };
+        }
         {
           match.app_id = "^dev.noctalia.Noctalia$";
           default_floating = true;
