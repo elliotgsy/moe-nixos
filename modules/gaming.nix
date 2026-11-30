@@ -7,9 +7,9 @@
     protontricks.enable = true;
   };
 
-  # For games launched with `gamemoderun %command%`; needs the gamemode group
+  # For games launched with `gamemoderun %command%`. The user needs the
+  # gamemode group, see the host config
   programs.gamemode.enable = true;
-  users.users.elliot.extraGroups = [ "gamemode" ];
 
   boot.kernelModules = [ "ntsync" ];
 

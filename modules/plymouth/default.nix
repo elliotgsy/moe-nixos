@@ -28,7 +28,7 @@ let
       inherit (m) scale;
       minHeight = m.height;
     })
-    (import ../../hosts/moe/monitors.nix);
+    config.monitors;
 
   modes = [
     { name = "boot"; icon = icons.sunrise; title = "Starting up"; }
@@ -257,6 +257,8 @@ let
     '';
 in
 {
+  imports = [ ../monitors.nix ];
+
   boot.plymouth = {
     enable = true;
     theme = "abyss";
