@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 {
-  imports = [ ./hyprland.nix ./firefox.nix ];
+  imports = [ ./noctalia.nix ./firefox.nix ];
 
   programs.git = {
     enable = true;
@@ -16,7 +16,6 @@
     size = 24;
     gtk.enable = true;
     x11.enable = true;
-    hyprcursor.enable = true;
   };
 
   gtk = {

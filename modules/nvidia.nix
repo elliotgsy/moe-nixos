@@ -1,7 +1,7 @@
 { config, pkgs, ... }:
 
 {
-  # https://wiki.hypr.land/Nvidia/
+  # https://wiki.nixos.org/wiki/NVIDIA
   services.xserver.videoDrivers = [ "nvidia" ];
 
   hardware.graphics = {
