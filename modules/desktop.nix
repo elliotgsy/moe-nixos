@@ -1,9 +1,21 @@
-{ pkgs, inputs, ... }:
+{ lib, pkgs, inputs, ... }:
 
 let
   luciole = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default;
   theme = import ../theme;
   palette = theme.palette.dark;
+
+  # Every audio and video type mpv's own desktop entry claims, read from the
+  # package at evaluation time so the list follows mpv
+  mpvTypes = lib.pipe "${pkgs.mpv}/share/applications/mpv.desktop" [
+    builtins.readFile
+    (lib.splitString "\n")
+    (builtins.filter (lib.hasPrefix "MimeType="))
+    builtins.head
+    (lib.removePrefix "MimeType=")
+    (lib.splitString ";")
+    (builtins.filter (type: type != ""))
+  ];
 in
 {
   imports = [
@@ -21,24 +33,56 @@ in
   programs.noctalia = {
     enable = true;
     recommendedServices.enable = true;
+    # Patched: the focused window's taskbar tab is filled, not underlined.
+    # Builds locally instead of coming from the cachix cache.
+    package = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+      patches = (old.patches or [ ]) ++ [ ../patches/noctalia/taskbar-active-tab.patch ];
+    });
   };
 
-  # Also the Open/Save dialog; Umbriel's portal config already prefers it
+  # File manager, archive viewer (zip, rar, 7z, tar) and the Open/Save dialog;
+  # Umbriel's portal config already prefers it
   programs.luciole.enable = true;
   xdg.portal.extraPortals = [ luciole ];
-  xdg.mime.defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop";
   services.gvfs.enable = true;
 
+  # The packages are in home/elliot; other text types fall back to text/plain
+  xdg.mime.defaultApplications = {
+    "inode/directory" = "dev.noctalia.luciole.desktop";
+    "text/plain" = "org.gnome.TextEditor.desktop";
+    "text/html" = "firefox.desktop";
+    "application/pdf" = "firefox.desktop";
+    "x-scheme-handler/http" = "firefox.desktop";
+    "x-scheme-handler/https" = "firefox.desktop";
+  }
+  // lib.genAttrs [
+    "application/zip"
+    "application/vnd.rar"
+    "application/x-rar"
+    "application/x-rar-compressed"
+    "application/x-7z-compressed"
+    "application/x-tar"
+    "application/x-compressed-tar"
+    "application/x-bzip2-compressed-tar"
+    "application/x-xz-compressed-tar"
+    "application/x-zstd-compressed-tar"
+    "application/gzip"
+  ] (_: "dev.noctalia.luciole.desktop")
+  // lib.genAttrs mpvTypes (_: "mpv.desktop");
+
   fonts = {
+    # Inter and JetBrains Mono first; Noto covers the scripts they lack
     packages = with pkgs; [
+      inter
+      jetbrains-mono
       noto-fonts
       noto-fonts-cjk-sans
       noto-fonts-color-emoji
     ];
     fontconfig.defaultFonts = {
       serif = [ "Noto Serif" "Noto Sans CJK JP" ];
-      sansSerif = [ "Noto Sans" "Noto Sans CJK JP" ];
-      monospace = [ "Noto Sans Mono" "Noto Sans Mono CJK JP" ];
+      sansSerif = [ "Inter" "Noto Sans" "Noto Sans CJK JP" ];
+      monospace = [ "JetBrains Mono" "Noto Sans Mono" "Noto Sans Mono CJK JP" ];
       emoji = [ "Noto Color Emoji" ];
     };
   };

@@ -352,7 +352,7 @@ local function lockedView()
   table.insert(buttons, ui.button({ text = tr("panel.close"), variant = "ghost", onClick = "onClosePanel" }))
   return ui.column({ gap = space.md, align = "stretch", flexGrow = 1 }, {
     ui.row({ gap = space.sm, align = "center" }, {
-      ui.glyph({ name = "lock", size = common.glyph, color = "primary" }),
+      ui.glyph({ name = "lock", size = common.glyphSize, color = "primary" }),
       ui.label({ text = tr("title"), fontWeight = "bold", flexGrow = 1 }),
       caption(status.account),
     }),
@@ -530,7 +530,7 @@ local function fieldRow(field)
   local preview = if field.secret == true then MASK else common.str(field.value)
   return copyRow("field_" .. tostring(field.id), fieldLabel(field), {
     ui.label({ text = preview, color = "on_surface_variant", maxLines = 1, maxWidth = 230 }),
-    ui.glyph({ name = "copy", size = common.glyph, color = "on_surface_variant" }),
+    ui.glyph({ name = "copy", size = common.glyphSize, color = "on_surface_variant" }),
   }, function()
     copy(detail.id, "field:" .. tostring(field.id))
   end)
@@ -846,7 +846,7 @@ local function editView()
 
   return ui.column({ gap = space.sm, align = "stretch", flexGrow = 1 }, {
     ui.row({ gap = space.sm, align = "center" }, {
-      ui.glyph({ name = "pencil", size = common.glyph, color = "primary" }),
+      ui.glyph({ name = "pencil", size = common.glyphSize, color = "primary" }),
       ui.label({ text = tr("form.editing", { title = common.str(detail.title) }), fontWeight = "bold", flexGrow = 1, maxLines = 1 }),
     }),
     ui.scroll({ gap = space.md, flexGrow = 1 }, body),
@@ -920,7 +920,7 @@ local function newView()
 
   return ui.column({ gap = space.sm, align = "stretch", flexGrow = 1 }, {
     ui.row({ gap = space.sm, align = "center" }, {
-      ui.glyph({ name = "circle-plus", size = common.glyph, color = "primary" }),
+      ui.glyph({ name = "circle-plus", size = common.glyphSize, color = "primary" }),
       ui.label({ text = tr("form.new_item"), fontWeight = "bold", flexGrow = 1 }),
     }),
     ui.scroll({ gap = space.md, flexGrow = 1 }, body),

@@ -20,7 +20,7 @@ local thenVault = false
 
 local function header()
   return ui.row({ gap = space.sm, align = "center" }, {
-    ui.glyph({ name = if status.state == "ready" then "lock-open" else "lock", size = common.glyph, color = "primary" }),
+    ui.glyph({ name = if status.state == "ready" then "lock-open" else "lock", size = common.glyphSize, color = "primary" }),
     ui.label({ text = tr("title"), fontWeight = "bold", flexGrow = 1 }),
     ui.label({ text = status.account, color = "on_surface_variant", fontSize = font.caption, maxLines = 1 }),
   })

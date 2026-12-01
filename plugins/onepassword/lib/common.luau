@@ -186,7 +186,7 @@ end
 -- own panels. Colours need no such table: they are palette roles by name.
 M.space = { xs = 4, sm = 8, md = 12, lg = 16 }
 M.font = { mini = 11, caption = 13, body = 14, title = 16, header = 20 }
-M.glyph = 16
+M.glyphSize = 16
 
 -- A corner radius: "sm" for small things such as an icon, "md" for a row.
 -- The panel's own corners are the shell's. It follows the shell's "corner

@@ -1,0 +1,81 @@
+Highlight the focused window's whole taskbar tab instead of underlining it.
+
+With show_window_title on, the active indicator was a thin line under the
+tile. It is now a translucent fill behind the icon and title, in
+active_indicator_color, and the hover background takes the same shape. Both
+round their corners with the shell's corner_radius_scale, and the strip is
+padded so the end tabs are not clipped by the bar section. The icon-only dot
+is unchanged.
+
+--- a/src/shell/bar/widgets/taskbar_widget.cpp	2026-11-30 21:09:45.192088968 +0000
++++ b/src/shell/bar/widgets/taskbar_widget.cpp	2026-11-30 21:14:06.046082046 +0000
+@@ -918,13 +918,29 @@
+   const bool showWindowTitle = m_showWindowTitle && windowTitleWidth > minWindowTitleWidth;
+   const float tileWidthWithTitle = tileSize + (showWindowTitle ? windowTitleWidth + windowTitleGap : 0.0F);
+ 
+-  auto attachHover = [this](InputArea& area, float width, float height) {
++  // A titled tile is drawn as a tab: its hover and active backgrounds reach past the tile on
++  // every side so the icon and title are not flush against the edge. The icon has no inset of
++  // its own inside the tile, so the leading side gets a little more than the trailing one.
++  const float tabPadStart = showWindowTitle ? std::round(9.0F * m_contentScale) : 0.0F;
++  const float tabPadEnd = showWindowTitle ? std::round(6.0F * m_contentScale) : 0.0F;
++  const float tabPadY = showWindowTitle ? std::round(5.0F * m_contentScale) : 0.0F;
++  // Tabs take the shell's corner roundness rather than the bar capsule's full pill.
++  const auto applyTabRadius = [this](Box& box) { box.setStyleRadius(Style::radiusMd, m_contentScale); };
++
++  auto attachHover = [this, showWindowTitle, tabPadStart, tabPadEnd, tabPadY,
++                      applyTabRadius](InputArea& area, float width, float height) {
++    width += tabPadStart + tabPadEnd;
++    height += tabPadY * 2.0F;
+     auto hoverBox = ui::box({
+         .radius = resolvedBarCapsuleRadius(width, height),
+         .width = width,
+         .height = height,
+         .configure = [](Box& box) { box.setZIndex(-1); },
+     });
++    if (showWindowTitle) {
++      applyTabRadius(*hoverBox);
++    }
++    hoverBox->setPosition(-tabPadStart, -tabPadY);
+     hoverBox->setHitTestVisible(false);
+     hoverBox->setVisible(false);
+     auto* hoverBoxPtr = static_cast<Box*>(area.addChild(std::move(hoverBox)));
+@@ -1319,16 +1335,22 @@
+           (m_groupByWorkspace && m_workspaceGroupCapsule ? Style::borderWidth : 0.0F) * m_contentScale;
+       const float bottomInset = 0.25F * m_contentScale + groupedCapsuleInset;
+       if (showWindowTitle) {
+-        const float lineThickness = d * 0.5F;
++        const float tabWidth = tileWidthWithTitle + tabPadStart + tabPadEnd;
++        const float tabHeight = tileSize + tabPadY * 2.0F;
+         auto indicator = ui::box({
+-            .fill = m_activeIndicatorColor,
+-            .radius = lineThickness * 0.5F,
+-            .width = tileWidthWithTitle - tilePadding * 2,
+-            .height = lineThickness,
++            .fill = scaleAlpha(m_activeIndicatorColor, 0.25F),
++            .width = tabWidth,
++            .height = tabHeight,
++            .configure =
++                [applyTabRadius](Box& box) {
++                  box.setZIndex(-1);
++                  applyTabRadius(box);
++                },
+         });
+         indicatorPtr = indicator.get();
+         indicator->setVisible(task.active);
+-        indicator->setPosition(tilePadding, std::round(tileSize));
++        indicator->setHitTestVisible(false);
++        indicator->setPosition(-tabPadStart, -tabPadY);
+         area->addChild(std::move(indicator));
+       } else {
+         auto indicator = ui::box({
+@@ -1815,7 +1837,8 @@
+     std::erase_if(m_groupedAppCycleCursor, [&](const auto& item) { return !cycleKeysThisFrame.contains(item.first); });
+     return;
+   }
+-  m_taskStrip->setPadding(0.0F, 0.0F, 0.0F, 0.0F);
++  // Keep the first and last tab backgrounds inside the widget, or the bar section clips them.
++  m_taskStrip->setPadding(0.0F, tabPadEnd, 0.0F, tabPadStart);
+   m_taskStrip->setGap(tileGap);
+   m_tilePitchMain = (m_vertical ? tileSize : tileWidthWithTitle) + tileGap;
+   std::unordered_set<std::string> pinnedCycleKeysThisFrame;

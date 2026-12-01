@@ -21,6 +21,11 @@
 
   hardware.bluetooth = {
     enable = true;
-    settings.General.Experimental = true;
+    settings.General = {
+      Experimental = true;
+      # Classic Bluetooth only: headphones bonded over low energy as well get
+      # connected from both ends at once, which leaves the audio stream stuck
+      ControllerMode = "bredr";
+    };
   };
 }
