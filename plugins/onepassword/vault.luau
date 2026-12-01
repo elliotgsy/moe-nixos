@@ -1084,6 +1084,7 @@ function onUnlockClicked()
   -- The unlock panel replaces this one and asks the service to come back
   -- here once the vault is open.
   noctalia.state.set("unlock_then", "vault")
+  noctalia.state.set("unlock_opener", nil)
   noctalia.togglePanel(common.UNLOCK_PANEL)
 end
 
