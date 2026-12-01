@@ -64,6 +64,7 @@ function M.status(value)
     error = M.str(source.error),
     count = if type(source.count) == "number" then source.count else 0,
     openVault = source.openVault == true,
+    opener = M.str(source.opener),
   }
 end
 

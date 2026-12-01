@@ -2,7 +2,11 @@
 -- 1Password service: the only entry that runs op.
 --
 -- Publishes
---   status  { state, account, error, count, openVault }
+--   status  { state, account, error, count, openVault, opener }
+--           openVault is set on the one publish that follows an unlock which
+--           asked for the vault. opener names the bar widget that will open
+--           it, so the panel lands above that widget; when it is empty the
+--           service opens the vault itself.
 --           state is starting | missing | no_account | locked | unlocking |
 --           loading | ready
 --   items   array of { id, title, category, vault, sub, url, favorite, icon }
@@ -31,6 +35,7 @@ local status = {
   error = "",
   count = 0,
   openVault = false,
+  opener = "",
 }
 
 local items = {} -- as last published
@@ -40,6 +45,7 @@ local reloadWanted = false -- another list was asked for meanwhile
 local mutating = false -- an edit, create or archive is running
 local lastActivity = 0
 local pendingOpenVault = false
+local pendingOpener = ""
 local fileCounter = 0
 
 local function cfg(key)
@@ -132,6 +138,7 @@ local function publish()
     error = status.error,
     count = status.count,
     openVault = status.openVault,
+    opener = status.opener,
   })
 end
 
@@ -226,6 +233,7 @@ end
 local function expire()
   pendingOpenVault = false
   status.openVault = false
+  status.opener = ""
   clearItems()
   forgetSession()
   setState("locked", tr("errors.session_expired"))
@@ -237,6 +245,7 @@ local function lock(reason)
   end
   pendingOpenVault = false
   status.openVault = false
+  status.opener = ""
   clearItems()
   forgetSession()
   setState("locked", reason)
@@ -289,6 +298,7 @@ local function loadItems()
     if failure ~= nil then
       pendingOpenVault = false
       status.openVault = false
+      status.opener = ""
       if wasReady then
         noctalia.notifyError(tr("title"), failure)
         setState("ready")
@@ -310,11 +320,18 @@ local function loadItems()
     publishItems()
     touch()
     status.openVault = pendingOpenVault
+    status.opener = if pendingOpenVault then pendingOpener else ""
     setState("ready")
     if pendingOpenVault then
+      -- A panel toggled from here has no anchor and opens at the default
+      -- position. The bar widget that started the unlock toggles it instead,
+      -- on the publish above, so the vault opens where the prompt was.
+      if pendingOpener == "" then
+        noctalia.togglePanel(common.VAULT_PANEL)
+      end
       pendingOpenVault = false
-      noctalia.togglePanel(common.VAULT_PANEL)
       status.openVault = false
+      status.opener = ""
     end
     if not wasReady then
       loadVaults()
@@ -395,7 +412,7 @@ local function probe()
   end, 15000)
 end
 
-local function unlock(password, openVault)
+local function unlock(password, openVault, opener)
   if busy then
     return
   end
@@ -424,6 +441,7 @@ local function unlock(password, openVault)
       return
     end
     pendingOpenVault = openVault == true
+    pendingOpener = common.str(opener)
     loadItems()
   end, 45000)
 end
@@ -736,7 +754,7 @@ end
 local function handle(cmd)
   local action = cmd.action
   if action == "unlock" then
-    unlock(cmd.password, cmd.openVault)
+    unlock(cmd.password, cmd.openVault, cmd.opener)
   elseif action == "lock" then
     lock("")
   elseif action == "refresh" then

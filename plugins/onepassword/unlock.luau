@@ -17,6 +17,8 @@ local inputKey = 0
 local open = false
 local submitted = false
 local thenVault = false
+-- The bar widget that will open it, "" when the service does
+local opener = ""
 
 local function header()
   return ui.row({ gap = space.sm, align = "center" }, {
@@ -105,7 +107,7 @@ function onUnlock(value)
   password = ""
   inputKey += 1
   submitted = true
-  common.send({ action = "unlock", password = typed, openVault = thenVault })
+  common.send({ action = "unlock", password = typed, openVault = thenVault, opener = opener })
 end
 
 function onRecheck()
@@ -136,6 +138,8 @@ function onOpen(_context)
   submitted = false
   thenVault = noctalia.state.get("unlock_then") == "vault"
   noctalia.state.set("unlock_then", nil)
+  opener = if thenVault then common.str(noctalia.state.get("unlock_opener")) else ""
+  noctalia.state.set("unlock_opener", nil)
   status = common.status(noctalia.state.get("status"))
   render()
 end
@@ -153,8 +157,9 @@ noctalia.state.watch("status", function(value)
   end
   if submitted and status.state == "ready" then
     submitted = false
-    -- When the vault was asked for, the service opens it and that replaces
-    -- this panel; closing here as well could close the vault instead.
+    -- When the vault was asked for, the service or the bar widget opens it
+    -- and that replaces this panel; closing here as well could close the
+    -- vault instead.
     if not status.openVault then
       panel.close()
       return
