@@ -1,4 +1,4 @@
-{ config, inputs, pkgs, ... }:
+{ config, inputs, osConfig, pkgs, ... }:
 
 let
   theme = import ../../theme;
@@ -11,6 +11,7 @@ let
     cp -r ${../../plugins}/. $out/
     cp -r ${inputs.noctalia-community-plugins}/mullvad $out/
     cp -r ${inputs.noctalia-community-plugins}/grabit $out/
+    cp -r ${inputs.noctalia-community-plugins}/claude-sessions $out/
     chmod -R u+w $out/grabit
     cp ${../../patches/grabit/plugin/launcher.luau} $out/grabit/launcher.luau
     cat ${../../patches/grabit/plugin/launcher.toml} >> $out/grabit/plugin.toml
@@ -54,6 +55,8 @@ in
   # takes precedence
   programs.noctalia = {
     enable = true;
+    # The patched build from modules/desktop.nix
+    package = osConfig.programs.noctalia.package;
 
     settings = {
       theme = {
@@ -133,6 +136,7 @@ in
           "mullvad"
           "network"
           "bluetooth"
+          "claude-sessions"
           "onepassword"
           "grabit"
           "volume"
@@ -155,11 +159,14 @@ in
           show_all_outputs = true;
           show_window_title = true;
           window_title_max_width = 160;
-          item_spacing = 6;
+          # Room for the patched tab background, which reaches 9px before and 6px
+          # after each tile
+          item_spacing = 19;
         };
         mullvad.type = "3dprogramin/mullvad:status";
         onepassword.type = "elliotgsy/onepassword:status";
         grabit.type = "snowballons/grabit:widget";
+        claude-sessions.type = "lfdominguez/claude-sessions:bar";
       };
 
       # Noctalia only fetches git-source plugins enabled in Settings, so these
@@ -169,6 +176,7 @@ in
         enabled = [
           "3dprogramin/mullvad"
           "elliotgsy/onepassword"
+          "lfdominguez/claude-sessions"
           "snowballons/grabit"
         ];
         source = [

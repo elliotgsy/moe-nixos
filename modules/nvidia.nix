@@ -27,6 +27,8 @@
     LIBVA_DRIVER_NAME = "nvidia";
     __GLX_VENDOR_LIBRARY_NAME = "nvidia";
     NVD_BACKEND = "direct";
+    # Firefox's decoder sandbox blocks the driver's access to the GPU
+    MOZ_DISABLE_RDD_SANDBOX = "1";
     # 10 GiB shader cache: large games overflow the 1 GiB default and stutter
     __GL_SHADER_DISK_CACHE_SIZE = "10737418240";
   };

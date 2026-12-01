@@ -5,6 +5,9 @@
 
   programs.claude-code.enable = true;
 
+  home.packages = [ pkgs.gnome-text-editor pkgs.fsearch ];
+  programs.mpv.enable = true;
+
   # Read-only, so no app can add itself. Entries: discord.nix, steam.nix
   xdg.autostart = {
     enable = true;
@@ -61,7 +64,13 @@
       qt6ctSettings = qtct "qt6ct";
     };
 
-  dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
+  dconf.settings = {
+    "org/gnome/desktop/interface".color-scheme = "prefer-dark";
+    "org/gnome/TextEditor" = {
+      show-line-numbers = true;
+      highlight-current-line = true;
+    };
+  };
 
   # Home Manager master lags nixpkgs-unstable by a release
   home.enableNixpkgsReleaseCheck = false;

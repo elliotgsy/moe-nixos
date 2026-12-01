@@ -70,17 +70,51 @@ in
     };
   };
 
-  programs.bash = {
+  # The login shell, see the user in the host config
+  programs.fish = {
     enable = true;
-    initExtra = ''
-      PS1='\n\[\e[1;35m\]\w \[\e[0;33m\]\$\[\e[0m\] '
+    interactiveShellInit = ''
+      set -g fish_greeting
 
       # Once per kitty window or tab, not in nested shells
-      if [[ -n ''${KITTY_WINDOW_ID-} && ''${FASTFETCH_SHOWN-} != "$KITTY_PID:$KITTY_WINDOW_ID" ]]; then
-        export FASTFETCH_SHOWN="$KITTY_PID:$KITTY_WINDOW_ID"
+      if set -q KITTY_WINDOW_ID; and test "$FASTFETCH_SHOWN" != "$KITTY_PID:$KITTY_WINDOW_ID"
+        set -gx FASTFETCH_SHOWN "$KITTY_PID:$KITTY_WINDOW_ID"
         fastfetch
-      fi
+      end
     '';
+  };
+
+  # Kept for scripts and `bash` typed by hand; Starship draws its prompt too
+  programs.bash.enable = true;
+
+  # Named colours, so the prompt follows the terminal's palette
+  programs.starship = {
+    enable = true;
+    settings = {
+      format = "$directory$git_branch$git_status$nix_shell$cmd_duration$character";
+      directory = {
+        style = "bold purple";
+        truncation_length = 5;
+        truncate_to_repo = false;
+      };
+      git_branch = {
+        format = "[$branch]($style) ";
+        style = "cyan";
+      };
+      git_status.style = "red";
+      nix_shell = {
+        format = "[nix:$name]($style) ";
+        style = "blue";
+      };
+      cmd_duration = {
+        format = "[$duration]($style) ";
+        style = "bright-black";
+      };
+      character = {
+        success_symbol = "[❯](yellow)";
+        error_symbol = "[❯](red)";
+      };
+    };
   };
 
   programs.dircolors = {

@@ -34,7 +34,11 @@
     # gamemode: for `gamemoderun`, see modules/gaming.nix
     extraGroups = [ "wheel" "networkmanager" "gamemode" ];
     hashedPasswordFile = config.sops.secrets."elliot-password".path;
+    # Configured in home/elliot/terminal.nix
+    shell = pkgs.fish;
   };
+  # Registers fish as a login shell and loads the system's completions
+  programs.fish.enable = true;
   sops.secrets."elliot-password".neededForUsers = true;
   home-manager.users.elliot = ../../home/elliot;
   services.displayManager.noctalia-greeter.settings.user.default = "elliot";

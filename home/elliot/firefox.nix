@@ -39,6 +39,10 @@
         # The compositor draws the title bar. 0 = off, 1 = on, 2 = automatic
         "browser.tabs.inTitlebar" = 0;
         "general.autoScroll" = true;
+        # Firefox's own decoding test fails on NVIDIA and blocklists hardware
+        # video decoding, though the driver works (`vainfo`). See also
+        # MOZ_DISABLE_RDD_SANDBOX in modules/nvidia.nix
+        "media.hardware-video-decoding.force-enabled" = true;
       };
     };
   };
