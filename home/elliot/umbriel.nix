@@ -56,6 +56,8 @@ in
           # The key beside Space is Super (Mod), the middle one Alt
           options = "altwin:swap_lalt_lwin";
         };
+        # No pointer acceleration: the pointer moves 1:1 with the mouse
+        mouse.accel_profile = "flat";
         focus.follows_mouse = "off";
         # Home Manager's cursor variables don't reach a greetd session
         cursor = {
