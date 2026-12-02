@@ -1,5 +1,10 @@
 {
   security.rtkit.enable = true;
+
+  # Save every sound card's hardware mixer levels (the EVO4 preamp gains) at
+  # shutdown and put them back at boot
+  hardware.alsa.enablePersistence = true;
+
   services.pipewire = {
     enable = true;
     alsa.enable = true;
