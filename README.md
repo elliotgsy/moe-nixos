@@ -19,7 +19,7 @@ home/elliot/              Home Manager: umbriel (compositor), noctalia (shell),
                           terminal, firefox, discord, steam
 theme/                    palette, corner rounding and wallpapers, shared by the
                           boot screen, the login screen and the desktop
-plugins/                  own Noctalia plugins (onepassword)
+plugins/                  own Noctalia plugins (onepassword, audio-mixer)
 patches/grabit/           patches to Grabit: package/ for the program, plugin/
                           for its Noctalia plugin
 secrets/                  sops-encrypted secrets (see below)

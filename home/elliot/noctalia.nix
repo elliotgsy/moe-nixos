@@ -100,6 +100,10 @@ in
           panel_position = "auto";
           panel_open_near_click = true;
         };
+        "elliotgsy/audio-mixer" = {
+          mixer_position = "auto";
+          mixer_open_near_click = true;
+        };
         "elliotgsy/onepassword" = {
           vault_position = "auto";
           vault_open_near_click = true;
@@ -167,6 +171,9 @@ in
         onepassword.type = "elliotgsy/onepassword:status";
         grabit.type = "snowballons/grabit:widget";
         claude-sessions.type = "lfdominguez/claude-sessions:bar";
+        # The built-in volume tile, opening the audio-mixer plugin instead of the
+        # control center's Audio tab
+        volume.actions.left = "panel-toggle elliotgsy/audio-mixer:mixer";
       };
 
       # Noctalia only fetches git-source plugins enabled in Settings, so these
@@ -175,6 +182,7 @@ in
       plugins = {
         enabled = [
           "3dprogramin/mullvad"
+          "elliotgsy/audio-mixer"
           "elliotgsy/onepassword"
           "lfdominguez/claude-sessions"
           "snowballons/grabit"
