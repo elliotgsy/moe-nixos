@@ -125,6 +125,8 @@ in
     }))
     xdg-utils
     pavucontrol
+    # amixer, for the hardware controls in the audio-mixer plugin
+    alsa-utils
     p7zip
     unrar
     # Spellcheck in Firefox

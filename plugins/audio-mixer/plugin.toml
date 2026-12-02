@@ -1,0 +1,100 @@
+# A mixer panel on PipeWire's own tools, with the hardware controls of audio
+# interfaces next to the software volumes.
+#
+# One [[service]] follows PipeWire and publishes `audio`; the panel and the
+# bar widget show it and run wpctl themselves. See README.md.
+
+id = "elliotgsy/audio-mixer"
+name = "Audio Mixer"
+version = "1.0.0"
+# 43 for the surface_container and outline_variant colour roles
+plugin_api = 43
+author = "elliotgsy"
+license = "MIT"
+dependencies = ["pipewire", "wireplumber", "jq", "awk", "od", "alsa-utils"]
+tags = ["audio", "bar", "hardware", "panel", "service", "utility"]
+icon = "adjustments-horizontal"
+description = "Volumes, live level meters, per-app routing, and the hardware gain and switches of USB audio interfaces."
+
+[[setting]]
+key = "hardware_controls"
+type = "select"
+label_key = "settings.hardware_controls.label"
+description_key = "settings.hardware_controls.description"
+default = "usb"
+options = [
+  { value = "usb", label_key = "settings.hardware_controls.options.usb" },
+  { value = "all", label_key = "settings.hardware_controls.options.all" },
+  { value = "off", label_key = "settings.hardware_controls.options.off" },
+]
+
+[[setting]]
+key = "restore_hardware"
+type = "bool"
+label_key = "settings.restore_hardware.label"
+description_key = "settings.restore_hardware.description"
+default = false
+
+[[setting]]
+key = "meters"
+type = "bool"
+label_key = "settings.meters.label"
+description_key = "settings.meters.description"
+default = true
+
+[[setting]]
+key = "amixer_path"
+type = "string"
+label_key = "settings.amixer_path.label"
+description_key = "settings.amixer_path.description"
+default = "amixer"
+advanced = true
+
+# Headless: follows PipeWire for the other two entries.
+[[service]]
+id = "service"
+entry = "service.luau"
+
+# The mixer. Open with:
+#   noctalia msg panel-toggle elliotgsy/audio-mixer:mixer
+[[panel]]
+id = "mixer"
+entry = "panel.luau"
+width = 440
+height = "content"
+max_height = 620
+placement = "floating"
+position = "auto"
+open_near_click = true
+
+# Bar tile: volume of the default output or input. Click opens the mixer,
+# right click mutes, the wheel changes the volume.
+[[widget]]
+id = "volume"
+entry = "widget.luau"
+
+  [[widget.setting]]
+  key = "device"
+  type = "select"
+  label_key = "settings.device.label"
+  description_key = "settings.device.description"
+  default = "output"
+  options = [
+    { value = "output", label_key = "settings.device.options.output" },
+    { value = "input", label_key = "settings.device.options.input" },
+  ]
+
+  [[widget.setting]]
+  key = "show_label"
+  type = "bool"
+  label_key = "settings.show_label.label"
+  default = true
+
+  [[widget.setting]]
+  key = "step"
+  type = "int"
+  label_key = "settings.step.label"
+  description_key = "settings.step.description"
+  default = 5
+  min = 1
+  max = 20
