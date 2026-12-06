@@ -4,6 +4,23 @@ set -euo pipefail
 
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
 state="${XDG_STATE_HOME:-$HOME/.local/state}"
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+
+# Evaluates the repo without building it: an edit that was never switched to
+# gives a different system than the one running
+echo "== Repo against the running system"
+running=$(readlink -f /run/current-system)
+if wanted=$(nix eval --raw "$repo#nixosConfigurations.$(hostname).config.system.build.toplevel.outPath" 2>/dev/null); then
+  if [ "$wanted" = "$running" ]; then
+    echo "in sync"
+  else
+    echo "NOT RUNNING: the repo has changes the system was not rebuilt with (scripts/rebuild.sh)"
+  fi
+else
+  echo "the repo does not evaluate"
+fi
+git -C "$repo" status --short
+echo
 
 echo "== Files in $config that Home Manager does not own"
 find "$config" -mindepth 1 -maxdepth 2 -type f \
