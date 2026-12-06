@@ -24,15 +24,21 @@ in
     inputs.luciole.homeModules.default
   ];
 
-  # Its Settings window writes settings.toml, which takes precedence
+  # Its Settings window and view menu write settings.toml, which takes
+  # precedence: scripts/drift.sh lists what that file changes from this
   programs.luciole = {
     enable = true;
     package = null;
     settings.browser = {
       background_opacity = 0.78;
       reduce_animations = true;
+      view_mode = "list";
       sort_by = "modified";
       sort_descending = true;
+      directories_first = true;
+      show_hidden = true;
+      hidden_last = true;
+      show_sidebar = true;
       show_preview = false;
     };
   };
@@ -40,6 +46,12 @@ in
   # Read after the config.toml its settings panel writes, so this wins
   xdg.configFile."grabit/config.d/90-local-only.toml".text = ''
     default_action = "copy"
+    also_save = false
+    notifications = true
+    save_state = true
+
+    [log]
+    enabled = true
   '';
 
   # A stable path: Noctalia saves the current wallpaper by path, and a store
