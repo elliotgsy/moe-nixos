@@ -193,7 +193,7 @@ in
         # Apps that draw a translucent background. Windows overlap here, so blur
         # what is really behind them, not the cached wallpaper.
         {
-          match.app_id = "^(kitty|vesktop|dev\\.noctalia\\..*)$";
+          match.app_id = "^(kitty|dev\\.noctalia\\..*)$";
           blur = true;
           blur_optimized = false;
         }

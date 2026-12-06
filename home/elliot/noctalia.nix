@@ -67,7 +67,7 @@ in
           enable_builtin_templates = true;
           builtin_ids = [ "umbriel" "kitty" "luciole" "gtk3" "gtk4" "qt" "kcolorscheme" ];
           enable_community_templates = true;
-          community_ids = [ "pywalfox" "discord" ];
+          community_ids = [ "pywalfox" ];
         };
       };
 

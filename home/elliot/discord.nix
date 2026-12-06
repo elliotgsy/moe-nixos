@@ -2,8 +2,6 @@
 
 let
   palette = (import ../../theme).palette.dark;
-
-  localTheme = "abyss.theme.css";
 in
 {
   programs.vesktop.enable = true;
@@ -46,53 +44,11 @@ in
     magick logo.png -fill '${palette.error}' -draw 'circle 102,102 102,80' png:$out/trayUnread
   '';
 
-  # A second theme, because Noctalia rewrites its own file
-  xdg.configFile."vesktop/themes/${localTheme}".text = ''
-    /**
-     * @name Abyss
-     * @description Glass, on top of Noctalia Midnight
-     * @author elliotgsy
-     * @version 1.0.0
-     */
-
-    /* Glass: the window is transparent and Umbriel blurs behind it. Gaps
-       between panels are 60% opaque, the panels on top 80% in all. */
-    html:root {
-      --bg-3: ${palette.surface_container}99;
-      --bg-4: ${palette.surface}80;
-    }
-    /* Menus and tooltips open over text, so nearly opaque */
-    html body {
-      --transparency-tweaks: on;
-      --panel-blur: on;
-      --bg-floating: ${palette.surface_container}f2;
-    }
-  '';
-
-  # Noctalia only themes clients whose config folder exists, so it is made and
-  # seeded here. The two settings the glass needs are then set on every
-  # rebuild. Vesktop writes the file back from memory: quit Discord before a
-  # rebuild that changes either.
-  home.activation.vesktopNoctaliaTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+  # Vesktop's own settings file: "Use native titlebar". Vesktop writes the file
+  # back from memory: quit Discord before a rebuild that changes it.
+  home.activation.vesktopNativeTitleBar = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     vesktop="${config.xdg.configHome}/vesktop"
-    settings="$vesktop/settings/settings.json"
-    run mkdir -p "$vesktop/themes" "$vesktop/settings"
-    if [ ! -e "$settings" ]; then
-      run install -m 644 ${pkgs.writeText "vesktop-settings.json" (builtins.toJSON {
-        enabledThemes = [ "noctalia.theme.css" ];
-      })} "$settings"
-    fi
-    if [ -e "$settings" ]; then
-      wanted=$(${lib.getExe pkgs.jq} --arg theme ${localTheme} '
-        .transparent = true
-        | .enabledThemes = ((.enabledThemes // []) | if index($theme) then . else . + [$theme] end)
-      ' "$settings")
-      if [ "$wanted" != "$(cat "$settings")" ]; then
-        run sh -c 'printf "%s\n" "$1" > "$2"' sh "$wanted" "$settings"
-      fi
-    fi
-
-    # Vesktop's own settings file: "Use native titlebar". Same caveat as above.
+    run mkdir -p "$vesktop"
     host="$vesktop/settings.json"
     if [ ! -e "$host" ]; then
       run sh -c 'echo "{}" > "$1"' sh "$host"
