@@ -9,6 +9,7 @@
     ../../modules/nix.nix
     ../../modules/secrets.nix
     ../../modules/desktop.nix
+    ../../modules/mullvad.nix
     ../../modules/greeter.nix
     ../../modules/audio.nix
     ../../modules/nvidia.nix

@@ -109,11 +109,6 @@ in
 
   services.printing.enable = true;
 
-  services.mullvad-vpn = {
-    enable = true;
-    gui.enable = true;
-  };
-
   programs._1password.enable = true;
 
   environment.systemPackages = with pkgs; [
