@@ -1,4 +1,11 @@
+{ inputs, ... }:
+
 {
+  # `nixpkgs` in `nix run nixpkgs#...`, `nix shell` and `<nixpkgs>` is the
+  # nixpkgs this system was built from, pinned in flake.lock. Without this the
+  # Determinate module points it at a nixpkgs of its own that moves weekly.
+  nix.registry.nixpkgs.flake = inputs.nixpkgs;
+
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
     auto-optimise-store = true;
