@@ -39,7 +39,7 @@ in
       show_hidden = true;
       hidden_last = true;
       show_sidebar = true;
-      show_preview = false;
+      show_preview = true;
     };
   };
 
