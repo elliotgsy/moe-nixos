@@ -1,2 +1,7 @@
+# The age private key that decrypts secrets/
 key.txt
 *.agekey
+
+# Links left by `nix build`
+/result
+/result-*

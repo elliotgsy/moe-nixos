@@ -48,8 +48,9 @@ and rebuilding.
 2. `git clone https://github.com/elliotgsy/moe-nixos && cd moe-nixos`
 3. `./scripts/install/002-install-moe-nixos.sh`
 
-Prompts for the target disk (any path works — the installed system mounts by
-partlabel, so the config is portable across machines), partitions/encrypts
+Prompts for the target disk (the default is this machine's system drive by
+serial number; any path works — the installed system mounts by partlabel, so
+the config is portable across machines), partitions/encrypts
 (prompts for LUKS2 passphrase), generates the hardware config, copies the repo
 to `/etc/nixos` on the new system, and installs the `moe-install` target
 (Secure Boot off). Reboot when done.
@@ -68,7 +69,42 @@ with `bootctl status`. From then on always use `moe`, not `moe-install`.
 
 ```
 ./scripts/rebuild.sh    # apply config changes
-./scripts/update.sh     # flake update + rebuild (bleeding edge refresh)
+./scripts/update.sh     # flake update + rebuild, then commits the new flake.lock
 ./scripts/gc.sh         # deep clean beyond the automatic weekly nh clean
-./scripts/drift.sh      # what is on this machine but not in the repo (read-only)
+./scripts/drift.sh      # what is on this machine but not in the repo, and what in
+                        # the repo is not committed, pushed or running (read-only)
 ```
+
+Edit, `rebuild.sh`, try it, commit, push. `drift.sh` should end up saying
+"in sync" with nothing uncommitted or unpushed: then this repo rebuilds the
+running system.
+
+## Versions
+
+Everything comes from `flake.lock`, and nothing moves until `update.sh` moves
+all of it at once:
+
+- `nixpkgs` follows `nixos-unstable`. The system, Home Manager, disko,
+  lanzaboote, sops-nix and Grabit are all built from that one nixpkgs.
+- The Noctalia programs (shell, Umbriel, Luciole, greeter) keep the nixpkgs
+  their own CI built them with, so they come from its cache. That is
+  `nixos-unstable` too.
+- `nix run nixpkgs#...`, `nix shell nixpkgs#...` and `<nixpkgs>` use the same
+  locked nixpkgs as the system (`modules/nix.nix`), so a program run that way
+  matches the system's graphics driver and libraries.
+
+`flake.lock` is only committed by `update.sh`, after the system switched to
+it. To go back after a bad update: `git revert` that commit and `rebuild.sh`,
+or pick the previous generation in the boot menu (hold Space).
+
+## Not in the repo
+
+A reinstall needs these again, by hand:
+
+- The age key (`/var/lib/sops-nix/key.txt`) and the Secure Boot keys
+  (`/var/lib/sbctl`): keep copies off this disk.
+- Sign-ins: Mullvad, 1Password, Firefox sites, Discord, Steam.
+- Mullvad settings beyond those in `modules/mullvad.nix` (relay location).
+- Firefox: the theme, the toolbar layout, and "Fetch Pywal colors" in the
+  Pywalfox add-on once.
+- Bluetooth pairings, and `rustup default stable`.
