@@ -33,6 +33,8 @@
   # (home/elliot) and the name the login screen starts on
   users.users.elliot = {
     isNormalUser = true;
+    # Fixed, so a reinstall gives the files in /home and /etc/nixos the same owner
+    uid = 1000;
     # gamemode: for `gamemoderun`, see modules/gaming.nix
     extraGroups = [ "wheel" "networkmanager" "gamemode" ];
     hashedPasswordFile = config.sops.secrets."elliot-password".path;

@@ -1,4 +1,7 @@
-{ device ? "/dev/nvme2n1", ... }:
+# Only the installer reads `device`; the installed system mounts by partition
+# label. Named by serial number: the nvmeN numbers change between boots, and
+# the other drives hold data.
+{ device ? "/dev/disk/by-id/nvme-Samsung_SSD_970_EVO_Plus_1TB_S4EWNM0RC09906Y", ... }:
 
 {
   disko.devices = {

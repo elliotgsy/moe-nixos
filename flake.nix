@@ -51,7 +51,10 @@
               home-manager = {
                 useGlobalPkgs = true;
                 useUserPackages = true;
+                # A file an app wrote where Home Manager wants its own is moved
+                # aside, replacing the one moved aside before
                 backupFileExtension = "backup";
+                overwriteBackup = true;
                 extraSpecialArgs = { inherit inputs; };
               };
             }
