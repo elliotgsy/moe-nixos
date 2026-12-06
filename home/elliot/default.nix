@@ -1,12 +1,29 @@
 { config, pkgs, ... }:
 
 {
-  imports = [ ./umbriel.nix ./noctalia.nix ./terminal.nix ./firefox.nix ./discord.nix ./steam.nix ];
+  imports = [ ./umbriel.nix ./noctalia.nix ./terminal.nix ./firefox.nix ./discord.nix ./steam.nix ./sillytavern.nix ];
 
   programs.claude-code.enable = true;
 
-  home.packages = [ pkgs.gnome-text-editor pkgs.fsearch ];
+  home.packages = with pkgs; [
+    gnome-text-editor
+    fsearch
+
+    # Development and Content Creation
+    # rustup fetches the toolchains and needs gcc to link; libraries a project
+    # links against belong in that project's dev shell
+    blender
+    rustup
+    gcc
+    python3
+    ffmpeg
+  ];
   programs.mpv.enable = true;
+  programs.obs-studio = {
+    enable = true;
+    # NVENC encoding; built from source, as the binary cache has no CUDA builds
+    package = pkgs.obs-studio.override { cudaSupport = true; };
+  };
 
   # Read-only, so no app can add itself. Entries: discord.nix, steam.nix
   xdg.autostart = {
@@ -41,6 +58,9 @@
       name = "Papirus-Dark";
       package = pkgs.papirus-icon-theme.override { color = "pink"; };
     };
+    # Pinned folders in Luciole and GTK file dialogs. The file is read-only, so
+    # pinning from either one fails; where a pin sits is Luciole's own state
+    gtk3.bookmarks = [ "file:///etc/nixos nixos" ];
   };
 
   # qt5ct/qt6ct with the colour scheme Noctalia's "qt" template writes. Fusion,

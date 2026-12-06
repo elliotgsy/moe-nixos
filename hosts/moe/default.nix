@@ -15,6 +15,7 @@
     ../../modules/plymouth
     ../../modules/gaming.nix
     ../../modules/vr.nix
+    ../../modules/sillytavern.nix
   ];
 
   networking.hostName = "moe";
