@@ -163,7 +163,7 @@ in
       };
       widget = {
         clock = {
-          format = "{:%-I:%M %p}";
+          format = "{:%d/%m/%Y %-I:%M %p}";
           tooltip_format = "{:%A, %-d %B %Y}";
           font_scale = 1.1;
         };

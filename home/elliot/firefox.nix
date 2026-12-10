@@ -52,6 +52,11 @@
           install_url = "https://addons.mozilla.org/firefox/downloads/latest/pywalfox/latest.xpi";
           installation_mode = "force_installed";
         };
+        # Pop-up dictionary; dictionaries are imported in its settings page
+        "{6b733b82-9261-47ee-a595-2dda294a4d08}" = {
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/yomitan/latest.xpi";
+          installation_mode = "force_installed";
+        };
       };
     };
 
