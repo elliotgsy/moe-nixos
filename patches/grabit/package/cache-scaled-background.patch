@@ -6,16 +6,17 @@ than the captured frame, so every redraw resampled the whole screen: about
 35 ms and 48 ms per frame on these two monitors, and both repaint on each
 pointer move. Blitting a copy scaled once takes about 1 ms.
 
---- a/src/region/render_buffer.c
-+++ b/src/region/render_buffer.c
-@@ -51,6 +51,24 @@
- 			cairo_matrix_init_scale(&m, 1.0 / psx, 1.0 / psy);
+--- a/src/region/render/buffer.c
++++ b/src/region/render/buffer.c
+@@ -52,6 +52,25 @@
+ 									1.0 / ((double)o->pixel_height / (double)frozen->height));
  			cairo_pattern_set_matrix(o->cairo_frozen_pat, &m);
  			cairo_pattern_set_filter(o->cairo_frozen_pat, CAIRO_FILTER_GOOD);
 +			/* On a fractionally scaled output the buffer is larger than the
 +			 * frozen frame, and resampling it on every redraw costs tens of
-+			 * milliseconds. Resample once here and blit the result 1:1. */
-+			if (o->pixel_width > 0 && o->pixel_height > 0 &&
++			 * milliseconds. Resample once here and blit the result 1:1. The
++			 * window view sets its own matrix against the unscaled frame. */
++			if (!o->st->win && o->pixel_width > 0 && o->pixel_height > 0 &&
 +				(o->pixel_width != frozen->width || o->pixel_height != frozen->height)) {
 +				cairo_surface_t *scaled = cairo_image_surface_create(
 +					CAIRO_FORMAT_RGB24, o->pixel_width, o->pixel_height);
@@ -30,6 +31,6 @@ pointer move. Blitting a copy scaled once takes about 1 ms.
 +				}
 +				cairo_surface_destroy(scaled);
 +			}
- 		} else {
- 			cairo_surface_destroy(o->cairo_frozen);
- 			o->cairo_frozen = NULL;
+ 		}
+ 	}
+ 
