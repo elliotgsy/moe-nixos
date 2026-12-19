@@ -50,10 +50,6 @@
                       mountpoint = "/home/.snapshots";
                       mountOptions = [ "compress=zstd:1" "noatime" ];
                     };
-                    "@swap" = {
-                      mountpoint = "/.swapvol";
-                      swap.swapfile.size = "16G";
-                    };
                   };
                 };
               };

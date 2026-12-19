@@ -4,34 +4,6 @@ let
   projects = "${config.home.homeDirectory}/Projects/VRChat";
   data = "${config.xdg.dataHome}/VRChatCreatorCompanion";
 
-  # ALCOM keeps its own state (known editors, repositories, window size) in the
-  # same files, so the keys below are merged in rather than the files replaced
-  settings = {
-    "${data}/settings.json" = {
-      # ALCOM only looks in /usr/bin and /opt on its own
-      pathToUnityHub = "${config.home.profileDirectory}/bin/unityhub";
-      defaultProjectPath = "${projects}/Projects";
-      projectBackupPath = "${projects}/Backups";
-    };
-    "${data}/vrc-get/gui-config.json" = {
-      # The editor crashes on NVIDIA under OpenGL
-      defaultUnityArguments = [ "-force-vulkan" ];
-    };
-  };
-
-  merge = file: keys: ''
-    run mkdir -p "${dirOf file}"
-    if [ ! -e "${file}" ]; then
-      run sh -c 'echo "{}" > "$1"' sh "${file}"
-    fi
-    if [ -e "${file}" ]; then
-      wanted=$(${lib.getExe pkgs.jq} --argjson keys ${lib.escapeShellArg (builtins.toJSON keys)} '. * $keys' "${file}")
-      if [ "$wanted" != "$(cat "${file}")" ]; then
-        run sh -c 'printf "%s\n" "$1" > "$2"' sh "$wanted" "${file}"
-      fi
-    fi
-  '';
-
   # The editor is a generic Linux binary that only starts inside Unity Hub's
   # FHS sandbox. ALCOM launches it directly, so ALCOM runs in that sandbox too
   #
@@ -54,12 +26,26 @@ let
   };
 in
 {
+  imports = [ ./json-settings.nix ];
+
   # ALCOM stands in for the Windows-only Creator Companion. The editor itself
   # (2022.3.22f1) is installed by Unity Hub into ~/Unity
   home.packages = [ alcom pkgs.unityhub ];
 
+  # ALCOM keeps its own state (known editors, repositories, window size) in the
+  # same files, so the keys below are merged in rather than the files replaced.
   # ALCOM writes both files back from memory: quit it before a rebuild that
-  # changes them
-  home.activation.alcomSettings = lib.hm.dag.entryAfter [ "writeBoundary" ]
-    (lib.concatStrings (lib.mapAttrsToList merge settings));
+  # changes them.
+  jsonSettings = {
+    "${data}/settings.json".settings = {
+      # ALCOM only looks in /usr/bin and /opt on its own
+      pathToUnityHub = "${config.home.profileDirectory}/bin/unityhub";
+      defaultProjectPath = "${projects}/Projects";
+      projectBackupPath = "${projects}/Backups";
+    };
+    "${data}/vrc-get/gui-config.json".settings = {
+      # The editor crashes on NVIDIA under OpenGL
+      defaultUnityArguments = [ "-force-vulkan" ];
+    };
+  };
 }

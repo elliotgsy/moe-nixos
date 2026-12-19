@@ -4,18 +4,6 @@ let
   luciole = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default;
   theme = import ../theme;
   palette = theme.palette.dark;
-
-  # Every audio and video type mpv's own desktop entry claims, read from the
-  # package at evaluation time so the list follows mpv
-  mpvTypes = lib.pipe "${pkgs.mpv}/share/applications/mpv.desktop" [
-    builtins.readFile
-    (lib.splitString "\n")
-    (builtins.filter (lib.hasPrefix "MimeType="))
-    builtins.head
-    (lib.removePrefix "MimeType=")
-    (lib.splitString ";")
-    (builtins.filter (type: type != ""))
-  ];
 in
 {
   imports = [
@@ -68,7 +56,20 @@ in
     "application/x-zstd-compressed-tar"
     "application/gzip"
   ] (_: "dev.noctalia.luciole.desktop")
-  // lib.genAttrs mpvTypes (_: "mpv.desktop");
+  # NixOS expands globs against shared-mime-info at build time (no IFD)
+  // lib.genAttrs [
+    "audio/*"
+    "video/*"
+    "application/mxf"
+    "application/ogg"
+    "application/sdp"
+    "application/vnd.apple.mpegurl"
+    "application/vnd.ms-asf"
+    "application/vnd.rn-realmedia"
+    "application/x-cue"
+    "application/x-matroska"
+    "application/x-shorten"
+  ] (_: "mpv.desktop");
 
   fonts = {
     # Inter and JetBrains Mono first; Noto covers the scripts they lack

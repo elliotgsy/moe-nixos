@@ -11,6 +11,7 @@
   # Hold Space at boot for the menu
   boot.loader.timeout = 0;
 
+  # Zram is the only swap device (no disk swapfile):
   # https://wiki.archlinux.org/title/Zram#Optimizing_swap_on_zram
   zramSwap.enable = true;
   boot.kernel.sysctl = {

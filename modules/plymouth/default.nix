@@ -265,8 +265,6 @@ in
     themePackages = [ theme ];
     font = "${pkgs.noto-fonts}/share/fonts/noto/NotoSans.ttf";
     extraConfig = ''
-      # Wait up to eight seconds for the graphics driver before falling back to
-      # the firmware's screen
       # The script does its own scaling
       DeviceScale=1
     '';

@@ -4,6 +4,8 @@ let
   palette = (import ../../theme).palette.dark;
 in
 {
+  imports = [ ./json-settings.nix ];
+
   programs.vesktop.enable = true;
 
   # Replaces the package's own entry, hence the same file name
@@ -46,18 +48,8 @@ in
 
   # Vesktop's own settings file: "Use native titlebar". Vesktop writes the file
   # back from memory: quit Discord before a rebuild that changes it.
-  home.activation.vesktopNativeTitleBar = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    vesktop="${config.xdg.configHome}/vesktop"
-    run mkdir -p "$vesktop"
-    host="$vesktop/settings.json"
-    if [ ! -e "$host" ]; then
-      run sh -c 'echo "{}" > "$1"' sh "$host"
-    fi
-    if [ -e "$host" ]; then
-      wanted=$(${lib.getExe pkgs.jq} --indent 4 '.nativeTitleBar = true' "$host")
-      if [ "$wanted" != "$(cat "$host")" ]; then
-        run sh -c 'printf "%s\n" "$1" > "$2"' sh "$wanted" "$host"
-      fi
-    fi
-  '';
+  jsonSettings."${config.xdg.configHome}/vesktop/settings.json" = {
+    indent = 4;
+    settings.nativeTitleBar = true;
+  };
 }

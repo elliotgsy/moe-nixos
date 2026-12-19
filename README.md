@@ -13,15 +13,17 @@ hosts/moe/                host config and its user, disko layout, generated hard
                           monitors.nix (the host's `monitors` option)
 modules/                  system: boot, secure-boot, btrfs, nix, secrets, nvidia,
                           monitors (option read by compositor, login and boot screens),
-                          desktop, greeter (login screen), audio, plymouth/
-                          (passphrase and boot screen), gaming, vr
+                          desktop, mullvad, greeter (login screen), audio, plymouth/
+                          (passphrase and boot screen), gaming, vr, sillytavern
 home/elliot/              Home Manager: umbriel (compositor), noctalia (shell),
-                          terminal, firefox, discord, steam
+                          terminal, firefox, discord, steam, sillytavern, vrchat,
+                          codex, antigravity, json-settings (merges keys into
+                          app-managed JSON files)
 theme/                    palette, corner rounding and wallpapers, shared by the
                           boot screen, the login screen and the desktop
 plugins/                  own Noctalia plugins (onepassword, audio-mixer)
-patches/grabit/           patches to Grabit: package/ for the program, plugin/
-                          for its Noctalia plugin
+patches/                  grabit/ (package/ for the program, plugin/ for its
+                          Noctalia plugin) and noctalia/
 secrets/                  sops-encrypted secrets (see below)
 scripts/                  day-to-day helpers (+ install/ for one-time setup)
 ```
